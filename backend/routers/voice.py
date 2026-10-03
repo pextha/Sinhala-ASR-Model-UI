@@ -1,0 +1,102 @@
+from fastapi import APIRouter, UploadFile, File, HTTPException
+from models import TranscribeResponse
+from services import asr
+
+router = APIRouter(prefix="/api/voice", tags=["voice"])
+
+ALLOWED_AUDIO_TYPES = {
+    "audio/wav", "audio/wave", "audio/x-wav",
+    "audio/mpeg", "audio/mp3", "audio/ogg",
+    "audio/webm", "audio/mp4", "audio/aac",
+    "application/octet-stream",  # generic fallback
+}
+
+
+@router.post("/transcribe", response_model=TranscribeResponse)
+async def transcribe_audio(file: UploadFile = File(...)):
+    """
+    ⭐ ASR endpoint — currently returns stub response.
+    Connect your model in backend/services/asr.py.
+    """
+    if file.content_type not in ALLOWED_AUDIO_TYPES:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Unsupported audio type: {file.content_type}. "
+                   f"Supported: wav, mp3, ogg, webm, aac"
+        )
+
+    audio_bytes = await file.read()
+    if len(audio_bytes) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
+
+    result = asr.transcribe_audio(audio_bytes)
+
+    return TranscribeResponse(
+        success=True,
+        transcript=result["transcript"],
+        language="si",
+        confidence=result.get("confidence"),
+        message="ASR stub response — connect your model in backend/services/asr.py",
+    )
+
+from fastapi import Form
+from models import VoiceExtractionRequest, VoiceExtractionResponse
+from services.voice_nlp import extract_answer_from_voice
+
+@router.post("/extract", response_model=VoiceExtractionResponse)
+async def extract_voice_answer(req: VoiceExtractionRequest):
+    """
+    Extracts and formalizes a voice answer using Gemini API.
+    """
+    result = extract_answer_from_voice(req.field_label, req.raw_asr_text)
+    if "error" in result:
+        return VoiceExtractionResponse(
+            success=False,
+            answer="",
+            message=result["error"]
+        )
+    return VoiceExtractionResponse(
+        success=True,
+        answer=result.get("answer", "")
+    )
+
+@router.post("/fill")
+async def voice_fill(
+    field_label: str = Form(...),
+    file: UploadFile = File(...)
+):
+    """
+    End-to-end voice fill: ASR -> NLP -> OCR-like structure.
+    """
+    if file.content_type not in ALLOWED_AUDIO_TYPES:
+        raise HTTPException(415, detail="Unsupported audio type.")
+
+    audio_bytes = await file.read()
+    if len(audio_bytes) == 0:
+        raise HTTPException(400, detail="Empty audio.")
+
+    # 1. ASR
+    asr_res = asr.transcribe_audio(audio_bytes)
+    if not asr_res:
+        raise HTTPException(500, detail="ASR engine failed.")
+        
+    raw_text = asr_res.get("transcript", "")
+    confidence = asr_res.get("confidence", 0.0)
+    
+    # 2. NLP Extraction
+    nlp_res = extract_answer_from_voice(field_label, raw_text)
+    final_value = nlp_res.get("answer", "") if "error" not in nlp_res else ""
+    
+    # 3. OCR-like Structure
+    return {
+        "success": True,
+        "raw_text": raw_text,
+        "field_details": [
+            {
+                "field_label_si": field_label,
+                "field_label_en": field_label,
+                "field_value": final_value,
+                "confidence": confidence
+            }
+        ]
+    }

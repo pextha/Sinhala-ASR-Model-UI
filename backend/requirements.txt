@@ -1,0 +1,16 @@
+fastapi>=0.115.2
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.18
+Pillow>=12.1.0
+pytesseract==0.3.10
+aiofiles>=23.2.1
+pydantic>=2.12.5
+opencv-python>=4.5.0
+numpy>=1.21.0
+torch>=2.0.0
+transformers>=4.30.0
+sentencepiece>=0.1.99
+# ── ASR audio-processing (required by AudioProcessor in the model folder) ──
+librosa>=0.10.0
+noisereduce>=3.0.0
+soundfile>=0.12.1

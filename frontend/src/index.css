@@ -1,0 +1,538 @@
+/* ============================================================
+   SINHALA ASR UI — Design Tokens & Global Styles
+   Step 2: Brand-locked Material 3 theme (no dynamic color)
+   Step 4: Noto Sans Sinhala typography, contrast-safe colors
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+/* ── Light Scheme (DEFAULT) ── */
+:root {
+  /* Material 3 core roles */
+  --primary:          #1E3A8A;
+  --on-primary:       #FFFFFF;
+  --secondary:        #8D153A;
+  --on-secondary:     #FFFFFF;
+  --background:       #F5F7FA;
+  --on-background:    #1A1A1A;
+  --surface:          #FFFFFF;
+  --on-surface:       #1A1A1A;
+  --error:            #C62828;
+  --on-error:         #FFFFFF;
+
+  /* Semantic extras */
+  --success:          #2E7D32;
+  --on-success:       #FFFFFF;
+  --warning:          #F9A825;
+  --on-warning:       #1A1A1A;
+  --info:             #3B82F6;
+  --on-info:          #FFFFFF;
+
+  /* Aliases for backward compatibility with existing JSX */
+  --bg-color:         #F5F7FA;
+  --bg-surface:       #FFFFFF;
+  --bg-glass:         rgba(255, 255, 255, 0.8);
+  --text-main:        #1A1A1A;
+  --text-muted:       #555E6C;   /* contrast ~5.5:1 on #F5F7FA ✅ */
+  --danger:           #C62828;
+  --accent:           #6B7280;
+
+  /* Primary hover / glow */
+  --primary-hover:    #1D4ED8;
+  --primary-glow:     rgba(30, 58, 138, 0.3);
+  --primary-dark:     #FFFFFF;
+
+  /* Danger derivatives */
+  --danger-dark:      #8B0000;
+  --danger-glow:      rgba(198, 40, 40, 0.4);
+
+  /* Glass / border */
+  --glass-border:     1px solid rgba(0, 0, 0, 0.08);
+  --glass-blur:       blur(12px);
+
+  /* Shadows */
+  --shadow-sm:        0 4px 6px rgba(0, 0, 0, 0.06);
+  --shadow-md:        0 10px 20px rgba(0, 0, 0, 0.1);
+  --shadow-glow:      0 0 16px var(--primary-glow);
+
+  /* Typography */
+  --font-sinhala:     'Noto Sans Sinhala', sans-serif;
+  --font-heading:     'Outfit', 'Noto Sans Sinhala', sans-serif;
+  --font-body:        'Inter', 'Noto Sans Sinhala', sans-serif;
+  --font-size-body:   1rem;
+
+  /* Shape */
+  --radius-sm:        8px;
+  --radius-md:        16px;
+  --radius-lg:        24px;
+  --radius-pill:      999px;
+
+  /* Layout */
+  --mobile-max-width: 480px;
+
+  /* Device frame (desktop preview only) */
+  --frame-bg:         #D1D5DB;
+  --frame-border:     #9CA3AF;
+}
+
+/* ── Dark Scheme — activates when OS is in dark mode ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary:          #9CC3E8;
+    --on-primary:       #0B2A44;
+    --secondary:        #E8A0B4;
+    --on-secondary:     #4A001F;
+    --background:       #121418;
+    --on-background:    #E6E8EB;
+    --surface:          #1B1E23;
+    --on-surface:       #E6E8EB;
+    --error:            #FF8A80;
+    --on-error:         #690000;
+
+    --success:          #81C784;
+    --on-success:       #003300;
+    --warning:          #FFD54F;
+    --on-warning:       #3D2900;
+    --info:             #4FC3F7;
+    --on-info:          #003045;
+
+    --bg-color:         #121418;
+    --bg-surface:       #1B1E23;
+    --bg-glass:         rgba(27, 30, 35, 0.75);
+    --text-main:        #E6E8EB;
+    --text-muted:       #9CA3AF;
+    --danger:           #FF8A80;
+    --accent:           #A8B2C0;
+
+    --primary-hover:    #BDD9F2;
+    --primary-glow:     rgba(156, 195, 232, 0.35);
+    --primary-dark:     #0B2A44;
+
+    --danger-dark:      #C62828;
+    --danger-glow:      rgba(255, 138, 128, 0.5);
+
+    --glass-border:     1px solid rgba(255, 255, 255, 0.08);
+    --shadow-sm:        0 4px 6px rgba(0, 0, 0, 0.25);
+    --shadow-md:        0 10px 20px rgba(0, 0, 0, 0.4);
+    --shadow-glow:      0 0 20px var(--primary-glow);
+
+    --frame-bg:         #030405;
+    --frame-border:     #1a1a1a;
+  }
+}
+
+/* ── [data-theme="dark"] — manual dark override ── */
+[data-theme="dark"] {
+  --primary:          #9CC3E8;
+  --on-primary:       #0B2A44;
+  --secondary:        #E8A0B4;
+  --on-secondary:     #4A001F;
+  --background:       #121418;
+  --on-background:    #E6E8EB;
+  --surface:          #1B1E23;
+  --on-surface:       #E6E8EB;
+  --error:            #FF8A80;
+  --on-error:         #690000;
+
+  --success:          #81C784;
+  --on-success:       #003300;
+  --warning:          #FFD54F;
+  --on-warning:       #3D2900;
+  --info:             #4FC3F7;
+  --on-info:          #003045;
+
+  --bg-color:         #121418;
+  --bg-surface:       #1B1E23;
+  --bg-glass:         rgba(27, 30, 35, 0.75);
+  --text-main:        #E6E8EB;
+  --text-muted:       #9CA3AF;
+  --danger:           #FF8A80;
+  --accent:           #A8B2C0;
+
+  --primary-hover:    #BDD9F2;
+  --primary-glow:     rgba(156, 195, 232, 0.35);
+  --primary-dark:     #0B2A44;
+  --danger-dark:      #C62828;
+  --danger-glow:      rgba(255, 138, 128, 0.5);
+
+  --glass-border:     1px solid rgba(255, 255, 255, 0.08);
+  --shadow-sm:        0 4px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md:        0 10px 20px rgba(0, 0, 0, 0.4);
+  --shadow-glow:      0 0 20px var(--primary-glow);
+
+  --frame-bg:         #030405;
+  --frame-border:     #1a1a1a;
+}
+
+/* ── Global Language Scaling ── */
+/* Sinhala letters tend to be taller/wider. By scaling down the root font-size slightly, 
+   all rem-based properties (font-size, padding, margins) will proportionately shrink 
+   to accommodate the language without overflowing layouts. */
+html.lang-si {
+  font-size: 92.5%; /* Reduces 1rem from 16px to 14.8px globally */
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base ── */
+body {
+  background-color: var(--background);
+  color: var(--on-surface);
+  /* Step 4: Sinhala-first font stack, 16px minimum */
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background-image:
+    radial-gradient(circle at 15% 50%, rgba(156, 195, 232, 0.08), transparent 30%),
+    radial-gradient(circle at 85% 20%, rgba(27, 30, 35, 0.6), transparent 30%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+/* ── Mobile App Container ── */
+.app-container {
+  width: 100%;
+  max-width: var(--mobile-max-width);
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--background);
+  position: relative;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Desktop preview: simulate device frame */
+@media (min-width: 481px) {
+  body {
+    align-items: center;
+    padding: 2rem 0;
+    background-color: var(--frame-bg);
+  }
+  .app-container {
+    height: 850px;
+    width: 390px;
+    max-height: 90vh;
+    border-radius: 36px;
+    border: 8px solid var(--frame-border);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+    margin: 0 auto;
+  }
+}
+
+/* ── Headings ── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--on-surface);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-heading);
+  cursor: pointer;
+  border: none;
+  background: none;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Sinhala text override ── */
+:lang(si), .sinhala {
+  font-family: var(--font-sinhala);
+}
+
+/* ── Glass Panel ── */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+/* ── Text gradient (uses brand primary) ── */
+.text-gradient {
+  background: linear-gradient(135deg, var(--on-surface) 0%, var(--primary-hover) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Scrollbar Hide ── */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Page Transitions Wrapper ── */
+.page-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  /* 5.5rem = nav bar 4rem + FAB overhang ~1rem + small buffer */
+  padding: 1.25rem 1.25rem 5.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0; /* prevent flexchild from pushing bottom nav */
+}
+
+/* ── Form Inputs ── */
+input, textarea, select {
+  width: 100%;
+  background: var(--bg-glass);
+  border: var(--glass-border);
+  color: var(--on-surface);
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  transition: all 0.3s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* ── Primary Button ── */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--on-primary) 0%, var(--primary) 100%);
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: var(--font-size-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  min-height: 48px;  /* Step 3: touch target minimum */
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.15);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.btn-primary:hover::before,
+.btn-primary:active::before { opacity: 1; }
+
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Secondary Button */
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--on-surface);
+  border: var(--glass-border);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: var(--font-size-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+}
+
+.btn-icon-only {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: var(--glass-border);
+  color: var(--on-surface);
+  min-width: 48px;   /* Step 3: 48dp touch target */
+  min-height: 48px;
+}
+
+.btn-icon-only:active {
+  transform: scale(0.95);
+  background: var(--bg-glass);
+}
+
+/* ── FAB — Voice Record (Step 3) ── */
+.fab-record {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Step 3: at least 48dp; using 72dp for primary action prominence */
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  /* Idle state: neutral surface, not primary — Step 3 */
+  background: var(--bg-surface);
+  border: 2px solid var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+}
+
+.fab-record:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.fab-record:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+/* Active nav link on voice route: use primary */
+.fab-record.active,
+.fab-record[aria-current="page"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+/* Step 3: listening/recording state — primary color + pulse */
+.fab-recording {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+  box-shadow: var(--shadow-glow);
+  animation: pulse-record 1.5s infinite;
+}
+
+@keyframes pulse-record {
+  0%   { box-shadow: 0 0 0 0   var(--primary-glow); }
+  70%  { box-shadow: 0 0 0 20px rgba(156, 195, 232, 0); }
+  100% { box-shadow: 0 0 0 0   rgba(156, 195, 232, 0); }
+}
+
+/* ── Status Badges ── */
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Step 3: always icon + text, never color alone */
+.status-synced {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
+}
+
+.status-pending {
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+}
+
+.status-error {
+  background: color-mix(in srgb, var(--error) 15%, transparent);
+  color: var(--error);
+  border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+}
+
+/* Step 3: Low-confidence warning highlight on text */
+.confidence-low {
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Animations ── */
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── Card Layout ── */
+.dashboard-card {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+.dashboard-card:active { transform: scale(0.98); }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ── Voice Visualizer (uses primary color token) ── */
+.voice-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 60px;
+}
+
+.voice-bar {
+  width: 6px;
+  background-color: var(--primary);
+  border-radius: 3px;
+  animation: wave 1s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%, 100% { height: 10px; }
+  50%       { height: 40px; }
+}
+
+.voice-bar:nth-child(2) { animation-delay: 0.1s; }
+.voice-bar:nth-child(3) { animation-delay: 0.2s; }
+.voice-bar:nth-child(4) { animation-delay: 0.3s; }
+.voice-bar:nth-child(5) { animation-delay: 0.4s; }

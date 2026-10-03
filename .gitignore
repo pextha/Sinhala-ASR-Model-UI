@@ -1,0 +1,114 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ===== Virtual Environments =====
+.venv/
+.venv-surya/
+.venv-lighton/
+venv/
+env/
+
+# ===== AI Model Files (large binary files - DO NOT commit) =====
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.h5
+model_cache/
+backend/model_cache/
+LightOnOCR-2-1B/
+tess_output/
+4.45.0
+4.45.0/
+
+# ===== Tesseract trained data (large) =====
+backend/tessdata/*.traineddata
+
+# ===== Database =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== Environment / Secrets =====
+.env
+.env.*
+!.env.example
+
+# ===== Node / Frontend =====
+node_modules/
+frontend/dist/
+frontend/.vite/
+/android/
+frontend/ios/
+frontend/public/audio/
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Temp / Debug files =====
+backend/dump_out.txt
+backend/dump_lower_fields.py
+full_raw_surya.json
+get_bboxes.py
+_write_eval.py
+scratch/
+real/
+backend/debug_crops/
+backend/ngrok*.txt
+.vite/
+*.code-workspace
+
+# ===== Root-level research / evaluation scripts (not part of the app) =====
+4.45.0/
+correct_confusions.py
+crop_forms.py
+curl_loop.ps1
+diagnose_errors.py
+diagnosis.txt
+download_and_run.ps1
+download_and_run.py
+eval_list.txt
+evaluate_gemini.py
+evaluate_qwen2vl.py
+evaluate_surya.py
+evaluate_tesseract.py
+fix_safetensors.py
+install_retry.ps1
+label_crops_ui.py
+raw_surya_output.json
+run_lighton.py
+si_LK.aff
+si_LK.dic
+sinhala_words.txt
+split_dataset.py
+train_list.txt
+train_tesseract.py
+tesstrain/
+thesis/
+sinhala_ocr/
+
+# ===== Gradle / Android Build =====
+.gradle/
+*.apk
+*.aab
+*.keystore

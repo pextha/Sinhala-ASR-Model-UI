@@ -1,0 +1,22 @@
+# backend/.gitignore
+
+# Environment — never commit secrets
+.env
+
+# SQLite database files
+*.db
+*.db-wal
+*.db-shm
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Model cache (HuggingFace Hub downloads)
+model_cache/
+
+# Temporary debug crops
+debug_crops/
+
+# ngrok output
+ngrok_output.txt
