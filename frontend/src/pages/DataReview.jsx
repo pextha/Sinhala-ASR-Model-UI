@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Save, AlertCircle, Loader2, Database, Trash2, FileText, Folder, Mic, AudioLines } from 'lucide-react';
+import { Save, AlertCircle, Loader2, Database, Trash2, FileText, Mic, AudioLines } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { recordsApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -93,17 +93,18 @@ const DataReview = () => {
         {/* Page Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0 0.5rem', marginBottom: '1.5rem' }}>
           <div style={{
-            width: '3.5rem', height: '3.5rem', borderRadius: '1rem', background: '#EFF6FF',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB',
-            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.1)', flexShrink: 0
+            width: '3.5rem', height: '3.5rem', borderRadius: '1rem',
+            background: 'color-mix(in srgb, var(--primary) 12%, transparent)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
+            boxShadow: 'var(--shadow-sm)', flexShrink: 0
           }}>
             <FileText size={32} strokeWidth={2.5} />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.25rem 0' }}>
+            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>
               {t('nav.review')}
             </h2>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B', lineHeight: '1.4' }}>
+            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
               View and manage your previously saved voice-to-text records.
             </p>
           </div>
@@ -117,36 +118,36 @@ const DataReview = () => {
         ) : records.length === 0 ? (
           <div style={{
             flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            background: 'rgba(255, 255, 255, 0.7)', backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 1)', borderRadius: '1.5rem',
-            boxShadow: '0 10px 40px rgba(219, 234, 254, 0.5)', padding: '2rem', textAlign: 'center'
+            background: 'var(--bg-glass)', backdropFilter: 'blur(20px)',
+            border: 'var(--glass-border)', borderRadius: '1.5rem',
+            boxShadow: 'var(--shadow-md)', padding: '2rem', textAlign: 'center'
           }}>
             {/* Custom Illustration */}
             <div style={{ position: 'relative', width: '160px', height: '160px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ position: 'absolute', width: '120px', height: '120px', borderRadius: '50%', background: '#EFF6FF' }}></div>
-              <div style={{ position: 'relative', zIndex: 2, top: '-10px', color: '#3B82F6' }}>
+              <div style={{ position: 'absolute', width: '120px', height: '120px', borderRadius: '50%', background: 'color-mix(in srgb, var(--primary) 12%, transparent)' }}></div>
+              <div style={{ position: 'relative', zIndex: 2, top: '-10px', color: 'var(--primary)' }}>
                 <svg width="90" height="90" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M22 19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19V6C2 4.89543 2.89543 4 4 4H9.5L12 7H20C21.1046 7 22 7.89543 22 9V19Z" fill="#3B82F6"/>
-                  <path d="M12 9H18V10.5H12V9ZM12 12.5H18V14H12V12.5ZM12 16H15.5V17.5H12V16Z" fill="white" opacity="0.8"/>
+                  <path d="M22 19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19V6C2 4.89543 2.89543 4 4 4H9.5L12 7H20C21.1046 7 22 7.89543 22 9V19Z" fill="currentColor"/>
+                  <path d="M12 9H18V10.5H12V9ZM12 12.5H18V14H12V12.5ZM12 16H15.5V17.5H12V16Z" fill="var(--bg-surface)" opacity="0.8"/>
                 </svg>
               </div>
               <div style={{ 
                 position: 'absolute', bottom: '15px', right: '15px', zIndex: 3,
-                width: '50px', height: '50px', borderRadius: '50%', background: '#1D4ED8',
+                width: '50px', height: '50px', borderRadius: '50%', background: 'var(--primary)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 4px 15px rgba(29, 78, 216, 0.4)', border: '4px solid #fff'
+                boxShadow: 'var(--shadow-glow)', border: '4px solid var(--bg-surface)'
               }}>
-                <AudioLines size={24} color="#fff" strokeWidth={2.5} />
+                <AudioLines size={24} color="var(--on-primary)" strokeWidth={2.5} />
               </div>
               {/* Sparkles */}
-              <div style={{ position: 'absolute', top: '20px', right: '30px', color: '#60A5FA' }}>✦</div>
-              <div style={{ position: 'absolute', left: '20px', top: '50px', color: '#93C5FD' }}>✦</div>
+              <div style={{ position: 'absolute', top: '20px', right: '30px', color: 'var(--primary)' }}>✦</div>
+              <div style={{ position: 'absolute', left: '20px', top: '50px', color: 'var(--primary)', opacity: 0.6 }}>✦</div>
             </div>
 
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.5rem 0' }}>
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.5rem 0' }}>
               {t('home.no_records_title')}
             </h3>
-            <p style={{ margin: '0 0 2rem 0', fontSize: '0.85rem', color: '#64748B', maxWidth: '240px' }}>
+            <p style={{ margin: '0 0 2rem 0', fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '240px' }}>
               Your converted files will appear here after you save them.
             </p>
 
@@ -154,10 +155,10 @@ const DataReview = () => {
               onClick={() => navigate('/voice')}
               style={{
                 display: 'flex', alignItems: 'center', gap: '0.5rem',
-                padding: '0.75rem 2rem', background: '#F8FAFC',
-                border: '1.5px solid #3B82F6', borderRadius: '2rem',
-                color: '#2563EB', fontWeight: 600, fontSize: '0.9rem',
-                boxShadow: '0 2px 10px rgba(59, 130, 246, 0.1)'
+                padding: '0.75rem 2rem', background: 'var(--bg-surface)',
+                border: '1.5px solid var(--primary)', borderRadius: '2rem',
+                color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem',
+                boxShadow: 'var(--shadow-sm)'
               }}
             >
               <Mic size={18} strokeWidth={2.5} /> Start a New Scan

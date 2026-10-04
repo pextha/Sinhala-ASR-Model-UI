@@ -25,11 +25,11 @@ const Settings = () => {
         {title}
       </h3>
       <div style={{
-        background: 'rgba(255, 255, 255, 0.7)',
+        background: 'var(--bg-glass)',
         backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 1)',
+        border: 'var(--glass-border)',
         borderRadius: '1.25rem',
-        boxShadow: '0 8px 32px rgba(219, 234, 254, 0.4)',
+        boxShadow: 'var(--shadow-md)',
         overflow: 'hidden'
       }}>
         {children}
@@ -41,20 +41,20 @@ const Settings = () => {
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '1.25rem',
-      borderBottom: isLast ? 'none' : '1px solid rgba(0,0,0,0.05)',
+      borderBottom: isLast ? 'none' : '1px solid rgba(128,128,128,0.1)',
       cursor: typeof action === 'function' ? 'pointer' : 'default'
     }} onClick={typeof action === 'function' ? action : undefined}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
         <div style={{
           width: '2.5rem', height: '2.5rem', borderRadius: '50%',
-          background: isDanger ? 'rgba(239, 68, 68, 0.1)' : 'var(--bg-color)',
+          background: isDanger ? 'rgba(239, 68, 68, 0.1)' : 'color-mix(in srgb, var(--info) 12%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: isDanger ? '#EF4444' : 'var(--info)'
+          color: isDanger ? 'var(--error)' : 'var(--info)'
         }}>
           <Icon size={20} />
         </div>
         <div>
-          <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: isDanger ? '#EF4444' : 'var(--on-surface)' }}>{title}</h4>
+          <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 600, color: isDanger ? 'var(--error)' : 'var(--on-surface)' }}>{title}</h4>
           {subtitle && <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{subtitle}</p>}
         </div>
       </div>
@@ -75,17 +75,18 @@ const Settings = () => {
       {/* Page Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0 0.5rem', marginBottom: '2rem' }}>
         <div style={{
-          width: '3.5rem', height: '3.5rem', borderRadius: '1rem', background: '#EFF6FF',
+          width: '3.5rem', height: '3.5rem', borderRadius: '1rem',
+          background: 'color-mix(in srgb, var(--info) 12%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--info)',
-          boxShadow: '0 4px 12px rgba(37, 99, 235, 0.1)', flexShrink: 0
+          boxShadow: 'var(--shadow-sm)', flexShrink: 0
         }}>
           <SettingsIcon size={32} strokeWidth={2.5} />
         </div>
         <div>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: '0 0 0.25rem 0' }}>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>
             {t('nav.settings') || 'Settings'}
           </h2>
-          <p style={{ margin: 0, fontSize: '0.8rem', color: '#64748B', lineHeight: '1.4' }}>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
             Manage your preferences and application data.
           </p>
         </div>
@@ -97,15 +98,15 @@ const Settings = () => {
           title={t('settings.lang')}
           subtitle={t('settings.lang_desc')}
           action={
-            <div style={{ display: 'flex', background: '#F1F5F9', borderRadius: '2rem', padding: '4px' }}>
+            <div style={{ display: 'flex', background: 'color-mix(in srgb, var(--text-muted) 12%, transparent)', borderRadius: '2rem', padding: '4px' }}>
               <button 
                 onClick={language !== 'en' ? toggleLanguage : undefined}
-                style={{ padding: '0.4rem 1rem', borderRadius: '2rem', fontSize: '0.8rem', fontWeight: 600, border: 'none', background: language === 'en' ? '#fff' : 'transparent', color: language === 'en' ? 'var(--primary)' : 'var(--text-muted)', boxShadow: language === 'en' ? '0 2px 5px rgba(0,0,0,0.05)' : 'none' }}>
+                style={{ padding: '0.4rem 1rem', borderRadius: '2rem', fontSize: '0.8rem', fontWeight: 600, border: 'none', background: language === 'en' ? 'var(--bg-surface)' : 'transparent', color: language === 'en' ? 'var(--primary)' : 'var(--text-muted)', boxShadow: language === 'en' ? 'var(--shadow-sm)' : 'none' }}>
                 EN
               </button>
               <button 
                 onClick={language !== 'si' ? toggleLanguage : undefined}
-                style={{ padding: '0.4rem 1rem', borderRadius: '2rem', fontSize: '0.8rem', fontWeight: 600, border: 'none', background: language === 'si' ? '#fff' : 'transparent', color: language === 'si' ? 'var(--primary)' : 'var(--text-muted)', boxShadow: language === 'si' ? '0 2px 5px rgba(0,0,0,0.05)' : 'none' }}>
+                style={{ padding: '0.4rem 1rem', borderRadius: '2rem', fontSize: '0.8rem', fontWeight: 600, border: 'none', background: language === 'si' ? 'var(--bg-surface)' : 'transparent', color: language === 'si' ? 'var(--primary)' : 'var(--text-muted)', boxShadow: language === 'si' ? 'var(--shadow-sm)' : 'none' }}>
                 සිං
               </button>
             </div>
@@ -116,7 +117,7 @@ const Settings = () => {
           title={t('settings.theme')}
           subtitle={t('settings.theme_desc')}
           action={
-            <button onClick={toggleTheme} style={{ padding: '0.5rem 1rem', borderRadius: '2rem', background: '#EFF6FF', color: 'var(--primary)', border: '1px solid #BFDBFE', fontSize: '0.8rem', fontWeight: 600 }}>
+            <button onClick={toggleTheme} style={{ padding: '0.5rem 1rem', borderRadius: '2rem', background: 'color-mix(in srgb, var(--primary) 12%, transparent)', color: 'var(--primary)', border: '1px solid color-mix(in srgb, var(--primary) 30%, transparent)', fontSize: '0.8rem', fontWeight: 600 }}>
               {theme === 'dark' ? t('settings.light') : t('settings.dark')}
             </button>
           }
@@ -132,7 +133,7 @@ const Settings = () => {
           action={
             <div 
               onClick={() => setSyncEnabled(!syncEnabled)}
-              style={{ width: '44px', height: '24px', background: syncEnabled ? 'var(--info)' : '#CBD5E1', borderRadius: '12px', position: 'relative', cursor: 'pointer', transition: '0.3s' }}>
+              style={{ width: '44px', height: '24px', background: syncEnabled ? 'var(--info)' : 'var(--text-muted)', borderRadius: '12px', position: 'relative', cursor: 'pointer', transition: '0.3s' }}>
               <div style={{ position: 'absolute', top: '2px', left: syncEnabled ? '22px' : '2px', width: '20px', height: '20px', background: '#fff', borderRadius: '50%', transition: '0.3s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
             </div>
           }
@@ -152,7 +153,7 @@ const Settings = () => {
             <button 
               onClick={handleClearData} 
               disabled={clearing}
-              style={{ padding: '0.5rem 1rem', borderRadius: '2rem', background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.2)', fontSize: '0.8rem', fontWeight: 600 }}>
+              style={{ padding: '0.5rem 1rem', borderRadius: '2rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--error)', border: '1px solid rgba(239, 68, 68, 0.2)', fontSize: '0.8rem', fontWeight: 600 }}>
               {clearing ? t('settings.clearing') : t('settings.clear_btn')}
             </button>
           }

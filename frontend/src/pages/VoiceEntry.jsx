@@ -192,12 +192,12 @@ const VoiceEntry = () => {
       <div style={{
         flex: 1, display: 'flex', flexDirection: 'column',
         alignItems: 'center', padding: '1.5rem', position: 'relative',
-        background: 'rgba(255, 255, 255, 0.7)',
+        background: 'var(--bg-glass)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255,255,255,1)',
+        border: 'var(--glass-border)',
         borderRadius: '1.5rem',
-        boxShadow: '0 8px 32px rgba(219, 234, 254, 0.4)',
+        boxShadow: 'var(--shadow-md)',
         minHeight: '340px'
       }}>
         {noiseSuppression && (
@@ -222,8 +222,8 @@ const VoiceEntry = () => {
               disabled={isRecording || isProcessing || isPlayingTTS}
               style={{
                 width: '100%', padding: '0.75rem', borderRadius: '0.5rem',
-                border: '1px solid rgba(0,0,0,0.1)', background: '#F8FAFC',
-                color: '#334155', fontSize: '0.9rem', outline: 'none'
+                border: 'var(--glass-border)', background: 'var(--bg-surface)',
+                color: 'var(--on-surface)', fontSize: '0.9rem', outline: 'none'
               }}
             >
               {MOCK_FIELDS.map(f => <option key={f} value={f}>{f}</option>)}
@@ -264,7 +264,7 @@ const VoiceEntry = () => {
                 </button>
               </div>
 
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#1E293B', margin: '0 0 0.25rem 0' }}>
+              <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>
                 {isRecording ? t('voice.recording') : t('voice.tap_start')}
               </h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 2.5rem 0' }}>
@@ -273,12 +273,12 @@ const VoiceEntry = () => {
 
               {/* Soundwave graphic */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', height: '50px', opacity: isRecording ? 1 : 0.2, transition: 'opacity 0.3s ease' }}>
-                <div style={{ width: '60px', height: '2px', background: '#E2E8F0', marginRight: '8px' }}></div>
+                <div style={{ width: '60px', height: '2px', background: 'var(--text-muted)', marginRight: '8px' }}></div>
                 {[4, 8, 12, 18, 26, 36, 50, 60, 50, 36, 26, 18, 12, 8, 4].map((h, i) => (
                     <motion.div key={i} animate={isRecording ? { height: [h, Math.min(h*1.5, 60), h] } : { height: h }} transition={{ repeat: Infinity, duration: 0.8, delay: i*0.05 }}
                     style={{ width: '4px', borderRadius: '2px', background: 'var(--primary)', height: `${h}px` }} />
                 ))}
-                <div style={{ width: '60px', height: '2px', background: '#E2E8F0', marginLeft: '8px' }}></div>
+                <div style={{ width: '60px', height: '2px', background: 'var(--text-muted)', marginLeft: '8px' }}></div>
               </div>
             </>
           )}
@@ -288,7 +288,8 @@ const VoiceEntry = () => {
 
       {/* Info Box */}
       <div style={{
-        background: 'rgba(239, 246, 255, 0.7)',
+        background: 'var(--bg-glass)',
+        border: 'var(--glass-border)',
         borderRadius: '1.25rem',
         padding: '1.25rem',
         display: 'flex',

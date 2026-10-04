@@ -132,12 +132,12 @@ const Home = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
         {/* Voice Records Card */}
         <div style={{ 
-          background: 'linear-gradient(135deg, rgba(167,243,208,0.15) 0%, rgba(209,250,229,0.8) 100%)',
+          background: 'var(--bg-glass)',
           borderRadius: 'var(--radius-lg)', 
           padding: '1.25rem',
           position: 'relative',
           overflow: 'hidden',
-          border: '1px solid rgba(16, 185, 129, 0.1)',
+          border: '1px solid rgba(16, 185, 129, 0.2)',
           boxShadow: 'var(--shadow-sm)'
         }}>
           {/* Decorative wave graphic */}
@@ -177,12 +177,12 @@ const Home = () => {
 
         {/* Forms Scanned Card */}
         <div style={{ 
-          background: 'linear-gradient(135deg, rgba(253,230,138,0.15) 0%, rgba(254,243,199,0.8) 100%)',
+          background: 'var(--bg-glass)',
           borderRadius: 'var(--radius-lg)', 
           padding: '1.25rem',
           position: 'relative',
           overflow: 'hidden',
-          border: '1px solid rgba(245, 158, 11, 0.1)',
+          border: '1px solid rgba(245, 158, 11, 0.2)',
           boxShadow: 'var(--shadow-sm)'
         }}>
           {/* Decorative graphic */}
@@ -286,7 +286,7 @@ const Home = () => {
               padding: '2.5rem 1.5rem', 
               textAlign: 'center', 
               display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem',
-              background: 'linear-gradient(to bottom, var(--surface) 0%, rgba(245,247,250,0.5) 100%)'
+              background: 'var(--bg-glass)'
             }}>
               <div style={{ position: 'relative' }}>
                 <FileText size={64} color="var(--primary)" strokeWidth={1.5} />

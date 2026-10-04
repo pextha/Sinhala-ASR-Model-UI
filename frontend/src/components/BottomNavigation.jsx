@@ -78,7 +78,7 @@ const NavItem = ({ to, icon: Icon, label }) => {
           flexDirection: 'column',
           alignItems: 'center',
           gap: '4px',
-          color: isActive ? '#2563EB' : '#64748B',
+          color: isActive ? 'var(--primary)' : 'var(--text-muted)',
           transition: 'color 0.3s ease',
           minWidth: '3.5rem',
           paddingTop: '6px'
@@ -87,14 +87,14 @@ const NavItem = ({ to, icon: Icon, label }) => {
           <span style={{ 
             fontSize: '0.65rem', 
             fontWeight: isActive ? 600 : 500,
-            color: isActive ? '#2563EB' : '#94A3B8'
+            color: isActive ? 'var(--primary)' : 'var(--text-muted)'
           }}>
             {label}
           </span>
           <div style={{
             height: '3px',
             width: '100%',
-            background: isActive ? '#2563EB' : 'transparent',
+            background: isActive ? 'var(--primary)' : 'transparent',
             borderRadius: '2px',
             marginTop: '2px',
             opacity: isActive ? 1 : 0,

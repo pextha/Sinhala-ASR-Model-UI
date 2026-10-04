@@ -1,0 +1,1329 @@
+{
+  "crop_evaluation": {
+    "sample_count": 10,
+    "flash_avg_cer": 4.1011,
+    "lite_avg_cer": 2.2237,
+    "flash_avg_latency": 8.34,
+    "lite_avg_latency": 1.32
+  },
+  "form_evaluation": {
+    "form_count": 5,
+    "flash_avg_field_count": 14.8,
+    "lite_avg_field_count": 15.6,
+    "flash_avg_latency": 24.34,
+    "lite_avg_latency": 4.28
+  },
+  "crop_details": [
+    {
+      "image": "Screenshot 2026-09-24 200104_crop_006_Text.png",
+      "gt": "(ඉ) අයතුම්පත් භාරගන්න අවස්සාන දිනට වයස අවුරුදු 17 නොඅඩු වියයුතුය",
+      "flash": {
+        "text": "(අ) අයදුම්පත් භාර ගන්නා අවසාන දිනට වයස අවුරුදු 17 නොඅඩු විය යුතුය.",
+        "cer": 0.10909090909090909,
+        "lat": 6.76556050000363,
+        "err": null
+      },
+      "lite": {
+        "text": "(ද) අසංඛ්‍යයක් භාර ගන්නා අවශ්‍යතා දනට වයස අවුරුදු 17 නොපැහැ විය යුතු ය.",
+        "cer": 0.38181818181818183,
+        "lat": 1.1221954000066034,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195414_crop_014_Text.png",
+      "gt": "ප්‍රාදේශීය ලේකම් කොට්ඨාශය සහ ග්‍රාම නිළධාරී වසම\n=",
+      "flash": {
+        "text": "ii. ප්‍රාදේශීය ලේකම් කොට්ඨාශය සහ ග්‍රාම නිලධාරී වසම : .....................................................",
+        "cer": 1.3488372093023255,
+        "lat": 11.572311299998546,
+        "err": null
+      },
+      "lite": {
+        "text": "ii. ප්‍රාදේශීය ලේකම් කොට්ඨාශය සහ ග්‍රාම නිළධාරී වසම :",
+        "cer": 0.11627906976744186,
+        "lat": 1.369401599979028,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195414_crop_003_Text.png",
+      "gt": "2.2 උපන් දිනය :",
+      "flash": {
+        "text": "2.2 උපන් දිනය : ......................................................",
+        "cer": 4.5,
+        "lat": 6.010205400001723,
+        "err": null
+      },
+      "lite": {
+        "text": "2.2 උපන් දිනය :",
+        "cer": 0.0,
+        "lat": 1.234307099977741,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195532_crop_010_Text.png",
+      "gt": "බස්නාහිරට\nWest",
+      "flash": {
+        "text": "බස්නාහිර\nமேற்கு\nWest",
+        "cer": 0.42857142857142855,
+        "lat": 2.9445561000029556,
+        "err": null
+      },
+      "lite": {
+        "text": "බස්නාහිර\nமேற்கு\nWest",
+        "cer": 0.42857142857142855,
+        "lat": 1.3652031999954488,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195532_crop_006_Text.png",
+      "gt": "මායිම්\nBoundater .",
+      "flash": {
+        "text": "මායිම්\nஎல்லைகள் -\nBoundaries -",
+        "cer": 0.7647058823529411,
+        "lat": 6.507252100011101,
+        "err": null
+      },
+      "lite": {
+        "text": "மைடும்\nஎல்லைகள் –\nBoundaries -",
+        "cer": 1.1176470588235294,
+        "lat": 1.3904659999825526,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195532_crop_003_Text.png",
+      "gt": "කඩයිම් සිතියම් අංකය\nCadastral Map No:",
+      "flash": {
+        "text": "කඩැස්තර සිතියම් අංකය\nகடஸ்திரல் வரைபட இலக்கம் :\nCadastral Map No;",
+        "cer": 0.8484848484848485,
+        "lat": 6.63786610000534,
+        "err": null
+      },
+      "lite": {
+        "text": "කඩයිම් සිතියම් අංකය\nகடாத்திறள் வரைபட இலக்கம்:\nCadastral Map No;",
+        "cer": 0.7272727272727273,
+        "lat": 1.2293264000036288,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195414_crop_017_Title.png",
+      "gt": "ව්‍යවසායකයින් හඳුනා ගැනිම සහ තෝරා ගැනීම  පිළිබඳ",
+      "flash": {
+        "text": "ව්‍යවසායකයින් හඳුනා ගැනීම සහ තෝරා ගැනීම පිළිබඳ\nමූලික තොරතුරු පත්‍රිකාව",
+        "cer": 0.55,
+        "lat": 5.2243765000021085,
+        "err": null
+      },
+      "lite": {
+        "text": "ව්‍යවසායකයින් හඳුනා ගැනීම සහ තෝරා ගැනීම පිළිබඳ\nමූලික තොරතුරු පත්‍රිකාව",
+        "cer": 0.55,
+        "lat": 1.1962811999837868,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195414_crop_013_Text.png",
+      "gt": "දිස්ත්‍රික්කය",
+      "flash": {
+        "text": "i. දිස්ත්‍රික්කය : ................................................................",
+        "cer": 5.153846153846154,
+        "lat": 3.4896373999945354,
+        "err": null
+      },
+      "lite": {
+        "text": "i. දිස්ත්‍රික්කය : ........................................................................................................",
+        "cer": 8.23076923076923,
+        "lat": 1.3822356000018772,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195900_crop_002_Text.png",
+      "gt": "ගෙවු මුදල :.............................................\nAmount paid",
+      "flash": {
+        "text": "ගෙවූ මුදල :...........................\nAmount paid",
+        "cer": 0.3076923076923077,
+        "lat": 3.0381517999921925,
+        "err": null
+      },
+      "lite": {
+        "text": "ගෙවූ මුදල : ...................................\nAmount paid",
+        "cer": 0.18461538461538463,
+        "lat": 1.5667930000054184,
+        "err": null
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195414_crop_011_Text.png",
+      "gt": "රු",
+      "flash": {
+        "text": ": 81 ...................................................",
+        "cer": 27.0,
+        "lat": 31.241332899982808,
+        "err": null
+      },
+      "lite": {
+        "text": ":67..................",
+        "cer": 10.5,
+        "lat": 1.3427341999777127,
+        "err": null
+      }
+    }
+  ],
+  "form_details": [
+    {
+      "image": "Screenshot 2026-09-24 195414.png",
+      "flash": {
+        "field_count": 21,
+        "lat": 13.688125499989837,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "",
+            "field_label_si": "ව්‍යාපාර කාණ්ඩය : ස්වයං රැකියා /ක්ෂුද්‍ර කර්මාන්ත / මධ්‍ය පරිමාණ කර්මාන්ත",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "1.",
+            "field_label_si": "ව්‍යවසායකයාගේ නම සහ ලිපිනය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.",
+            "field_label_si": "ව්‍යවසායකයා පිළිබඳ මූලික තොරතුරු :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.1",
+            "field_label_si": "වයස :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.2",
+            "field_label_si": "උපන් දිනය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.3",
+            "field_label_si": "අධ්‍යාපන මට්ටම :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.",
+            "field_label_si": "ඔබ දැනට ව්‍යාපාරයක / කර්මාන්තයක යෙදී සිටින්නේ නම් :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.1",
+            "field_label_si": "එම ව්‍යාපාරය / කර්මාන්තය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.2",
+            "field_label_si": "දැනට සිටින සේවක සංඛ්‍යාව :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.3",
+            "field_label_si": "එම ව්‍යාපාරය ලියාපදිංචි කර තිබේද ? ඔව් / නැත",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.4",
+            "field_label_si": "ව්‍යාපාරය සඳහා යොදවා ඇති මුදල (දළ වශයෙන්) : රු",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.5",
+            "field_label_si": "මාසික ශුද්ධ ආදායම (දළ වශයෙන්) : රු",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.",
+            "field_label_si": "ඔබ දැනට කර්මාන්තයක යෙදී නොමැති නම්",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.1",
+            "field_label_si": "ආයෝජනය කිරීමට අපේක්ෂිත කර්මාන්තය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.2",
+            "field_label_si": "කර්මාන්තය සඳහා යෙදවීමට අපේක්ෂිත මුදල (දළ වශයෙන්) : රු.",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.3",
+            "field_label_si": "කර්මාන්තය ආරම්භ කිරීමට අපේක්ෂිත ස්ථානය",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "i.",
+            "field_label_si": "දිස්ත්‍රික්කය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "ii.",
+            "field_label_si": "ප්‍රාදේශීය ලේකම් කොට්ඨාශය සහ ග්‍රාම නිලධාරී වසම :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "iii.",
+            "field_label_si": "මැතිවරණ කොට්ඨාශය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "5.",
+            "field_label_si": "ඔබගේ ව්‍යාපාරය / කර්මාන්තය සඳහා ලබා විය හැකි ගමන් මාර්ගය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "6.",
+            "field_label_si": "ඔබ විසින් ලබා ඇති පුහුණු වීම් පිළිබඳ විස්තර :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          }
+        ]
+      },
+      "lite": {
+        "field_count": 22,
+        "lat": 5.5807326000067405,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "",
+            "field_label_si": "ව්‍යාපෘතියක් සඳහා තැනීම හා තෝරා ගැනීම පිළිබඳ මූලික තොරතුරු පත්‍රිකාව",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ව්‍යාපාරයේ ස්වභාවය : සංචාරක හෝටලය / කුඩා කර්මාන්ත / මධ්‍ය පරිමාණ කර්මාන්ත",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "1",
+            "field_label_si": "ව්‍යාපෘතියකාරයාගේ නම සහ ලිපිනය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2",
+            "field_label_si": "ව්‍යාපෘතිය සඳහා මූලික තොරතුරු :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.1",
+            "field_label_si": "වපසරිය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.2",
+            "field_label_si": "ප්‍රාන්ත දිනය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.3",
+            "field_label_si": "අවශ්‍යම මට්ටම :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3",
+            "field_label_si": "ඔබ දැනට ව්‍යාපාරයක් / කර්මාන්තයක් යෙදී සිටින්නේ නම් :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.1",
+            "field_label_si": "එම ව්‍යාපාරය / කර්මාන්තය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.2",
+            "field_label_si": "දැනට සිටින සේවක සංඛ්‍යාව :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.3",
+            "field_label_si": "බැංකු ව්‍යාපාර ලියාපදිංචි කර ඇද්ද ? ඔව් / නැත",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.4",
+            "field_label_si": "ව්‍යාපාරය සඳහා යෙදවීමට ඇති මුදල ( දළ වශයෙන් ) : රු.",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.5",
+            "field_label_si": "මාසික ආදායමට ආද්‍යම ( දළ වශයෙන් ) : රු.",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4",
+            "field_label_si": "ඔබ දැනට කර්මාන්තයක් යෙදී නොමැති නම්",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.1",
+            "field_label_si": "ඉදෝජනය කිරීම සඳහා අවශ්‍යවන කර්මාන්තය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.2",
+            "field_label_si": "කර්මාන්තය සඳහා යෙදවීමට අවශ්‍යවන මුදල ( දළ වශයෙන් ) : රු.",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.3",
+            "field_label_si": "කර්මාන්තය ආරම්භ කිරීමට අවශ්‍යවන ස්ථානය",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "i.",
+            "field_label_si": "පළාත්සභාව :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "ii.",
+            "field_label_si": "ප්‍රදේශීය ලේකම් කොට්ඨාසය සහ ග්‍රම නිලධාරී වසම :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "iii.",
+            "field_label_si": "විට්ටෝරන කොට්ඨාසය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "5",
+            "field_label_si": "ඔබගේ ව්‍යාපාරය / කර්මාන්තය සඳහා පෙනී සිටිය හැකි ගමන් මාර්ගය :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "6",
+            "field_label_si": "ඔබ විසින් peti ඇති පුහුණු වීම පිළිබඳ විස්තර :",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          }
+        ]
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195532.png",
+      "flash": {
+        "field_count": 14,
+        "lat": 62.35062620000099,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "1.",
+            "field_label_si": "ඉඩමේ නම",
+            "field_label_ta": "காணியின் பெயர்",
+            "field_label_en": "Name of Land",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.",
+            "field_label_si": "ගම",
+            "field_label_ta": "கிராமம்",
+            "field_label_en": "Village",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.",
+            "field_label_si": "දිස්ත්‍රික්කය",
+            "field_label_ta": "பிரிவு",
+            "field_label_en": "District",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.",
+            "field_label_si": "කඩයිම් සිතියම් අංකය",
+            "field_label_ta": "கடத்திறள் வரைபட இலக்கம் :",
+            "field_label_en": "Cadastral Map No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "කලාප අංකය",
+            "field_label_ta": "தொகுதி இலக்கம்:",
+            "field_label_en": "Block No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "කැබලි අංකය",
+            "field_label_ta": "காணித்துண்டு இலக்கம்:",
+            "field_label_en": "Lot No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "5.",
+            "field_label_si": "මායිම් -",
+            "field_label_ta": "எல்லைகள் -",
+            "field_label_en": "Boundaries -",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "උතුර",
+            "field_label_ta": "வடக்கு",
+            "field_label_en": "North",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දකුණ",
+            "field_label_ta": "தெற்கு",
+            "field_label_en": "South",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "නැගෙනහිර",
+            "field_label_ta": "கிழக்கு",
+            "field_label_en": "East",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "බස්නාහිර",
+            "field_label_ta": "மேற்கு",
+            "field_label_en": "West",
+            "field_value": ""
+          },
+          {
+            "field_number": "6.",
+            "field_label_si": "ඉඩමේ ඔබට ඇති අයිතිවාසිකම් සදහන් කරන්න",
+            "field_label_ta": "காணியில் உமக்கு உள்ள உரிமை விபரம்",
+            "field_label_en": "State your interests in the land",
+            "field_value": ""
+          },
+          {
+            "field_number": "7.",
+            "field_label_si": "ඉල්ලුම්පත්‍රය එවීමට හේතුව",
+            "field_label_ta": "காணியின் படம் தேவைப்படும் காரணம்",
+            "field_label_en": "State purpose for which application is made",
+            "field_value": ""
+          },
+          {
+            "field_number": "8.",
+            "field_label_si": "නම සහ ලිපිනය (පැහැදිලිව ලියන්න)",
+            "field_label_ta": "விண்ணப்பக்காரரின் பெயரும் விலாசமும் (பெரிய எழுத்துக்களில்)",
+            "field_label_en": "Name and Address of Applicant (in BLOCK LETTERS)",
+            "field_value": ""
+          }
+        ]
+      },
+      "lite": {
+        "field_count": 14,
+        "lat": 4.080903499998385,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "1.",
+            "field_label_si": "ඉඩමේ නම",
+            "field_label_ta": "காணியின் பெயர்",
+            "field_label_en": "Name of Land",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.",
+            "field_label_si": "ගම",
+            "field_label_ta": "கிராமம்",
+            "field_label_en": "Village",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.",
+            "field_label_si": "දිස්ත්‍රික්කය",
+            "field_label_ta": "பிரிவு",
+            "field_label_en": "District",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.",
+            "field_label_si": "කඩයිම් සිතියම් අංකය",
+            "field_label_ta": "கடத்திரள் வரைபட இலக்கம்",
+            "field_label_en": "Cadastral Map No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "කලාප අංකය",
+            "field_label_ta": "தொகுதி இலக்கம்",
+            "field_label_en": "Block No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "කැබලි අංකය",
+            "field_label_ta": "காணித்துண்டு இலக்கம்",
+            "field_label_en": "Lot No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "5.",
+            "field_label_si": "මායිම්\nඑல்லைகள் -\nBoundaries -",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "උතුරට",
+            "field_label_ta": "வடக்கு",
+            "field_label_en": "North",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දකුණට",
+            "field_label_ta": "தெற்கு",
+            "field_label_en": "South",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "නැගෙනහිරට",
+            "field_label_ta": "கிழக்கு",
+            "field_label_en": "East",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "බස්නාහිරට",
+            "field_label_ta": "மேற்கு",
+            "field_label_en": "West",
+            "field_value": ""
+          },
+          {
+            "field_number": "6.",
+            "field_label_si": "ඉඩම ම මත ඇති අයිතිවාසිකම් සඳහන් කරන්න",
+            "field_label_ta": "காணியில் உமக்கு உள்ள உரிமை விபரம்",
+            "field_label_en": "State your interests in the land",
+            "field_value": ""
+          },
+          {
+            "field_number": "7.",
+            "field_label_si": "ඉල්ලුම්පත්‍රය එවීමට හේතුව",
+            "field_label_ta": "காணியின் படம் தேவைப்படும் காரணம்",
+            "field_label_en": "State purpose for which application is made",
+            "field_value": ""
+          },
+          {
+            "field_number": "8.",
+            "field_label_si": "නම සහ ලිපිනය (පැහැදිලිව ලියන්න)",
+            "field_label_ta": "விண்ணப்பதாரரின் பெயரும் விலாசமும் (பெரிய எழுத்துக்களில்)",
+            "field_label_en": "Name and Address of Applicant (in BLOCK LETTERS)",
+            "field_value": ""
+          }
+        ]
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195618.png",
+      "flash": {
+        "field_count": 14,
+        "lat": 11.28930040000705,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "01.",
+            "field_label_si": "ළමයාගේ නම",
+            "field_label_ta": "பிள்ளையின் பெயர்",
+            "field_label_en": "Name of the Child",
+            "field_value": ""
+          },
+          {
+            "field_number": "02.",
+            "field_label_si": "ලිපිනය",
+            "field_label_ta": "முகவரி",
+            "field_label_en": "Address",
+            "field_value": ""
+          },
+          {
+            "field_number": "03.",
+            "field_label_si": "උපන් දිනය",
+            "field_label_ta": "பிறந்த திகதி",
+            "field_label_en": "Date of Birth",
+            "field_value": ""
+          },
+          {
+            "field_number": "04.",
+            "field_label_si": "දැනට ඉගෙනුම ලබන විද්‍යාලයේ නම",
+            "field_label_ta": "தற்போது கல்வி கற்கும் பாடசாலையின் பெயர்",
+            "field_label_en": "School Attending",
+            "field_value": ""
+          },
+          {
+            "field_number": "05.",
+            "field_label_si": "දරුවා දැනට ඉගෙනගන්නා ශ්‍රේණිය",
+            "field_label_ta": "பிள்ளை தற்போது கல்வி கற்கும் தரம்",
+            "field_label_en": "The Grade Child is Studying",
+            "field_value": ""
+          },
+          {
+            "field_number": "06.",
+            "field_label_si": "පියාගේ/මවගේ/භාරකරුගේ නම",
+            "field_label_ta": "தந்தை/தாய்/பாதுகாவலரின் பெயர்",
+            "field_label_en": "Name of Father/Mother/Guardian",
+            "field_value": ""
+          },
+          {
+            "field_number": "07.",
+            "field_label_si": "ලිපිනය",
+            "field_label_ta": "முகவரி",
+            "field_label_en": "Address",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දුරකථන අංකය",
+            "field_label_ta": "தொ.பே. இல",
+            "field_label_en": "Tel.No.",
+            "field_value": ""
+          },
+          {
+            "field_number": "08.",
+            "field_label_si": "අධ්‍යාපන කලාපය",
+            "field_label_ta": "கல்வி வலயம்",
+            "field_label_en": "Educational Zone",
+            "field_value": ""
+          },
+          {
+            "field_number": "09.",
+            "field_label_si": "5 ශ්‍රේණියේ ශිෂ්‍යත්ව ප්‍රථිඵල",
+            "field_label_ta": "5 ஆம் ஆண்டு புலமைப்பரிசில் புள்ளிகள்",
+            "field_label_en": "Mark Obtained in Grade 5 Scholarship",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "විභාග අංකය (අදාළ නම් පමණි)",
+            "field_label_ta": "பரீட்சை இல.",
+            "field_label_en": "Index No.",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "වර්ෂය",
+            "field_label_ta": "வருடம்",
+            "field_label_en": "Year",
+            "field_value": ""
+          },
+          {
+            "field_number": "10.",
+            "field_label_si": "විශේෂ දක්ෂතා",
+            "field_label_ta": "விசேட திறமைகள்",
+            "field_label_en": "Special efficiencies",
+            "field_value": ""
+          },
+          {
+            "field_number": "11.",
+            "field_label_si": "පාසල වෙනස් කිරීමට හේතුව",
+            "field_label_ta": "வேறு பாடசாலைக்கு மாற்றுவதற்கான காரணம்",
+            "field_label_en": "Reason for the change",
+            "field_value": ""
+          }
+        ]
+      },
+      "lite": {
+        "field_count": 14,
+        "lat": 3.8538233999861404,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "01.",
+            "field_label_si": "දරුවාගේ නම",
+            "field_label_ta": "பிள்ளையின் பெயர்",
+            "field_label_en": "Name of the Child",
+            "field_value": ""
+          },
+          {
+            "field_number": "02.",
+            "field_label_si": "ලිපිනය",
+            "field_label_ta": "முகவரி",
+            "field_label_en": "Address",
+            "field_value": ""
+          },
+          {
+            "field_number": "03.",
+            "field_label_si": "උපත් දිනය",
+            "field_label_ta": "பிறந்த திகதி",
+            "field_label_en": "Date of Birth",
+            "field_value": ""
+          },
+          {
+            "field_number": "04.",
+            "field_label_si": "දැන් ඉගෙනුම ලබන පාසැල",
+            "field_label_ta": "இப்போது கல்வி கற்கும் பாடசாலை",
+            "field_label_en": "School Attending",
+            "field_value": ""
+          },
+          {
+            "field_number": "05.",
+            "field_label_si": "දරුදැරිය දරනු ලබන ශ්‍රේණිය",
+            "field_label_ta": "பிள்ளை பயிலும் கல்வி தரம்",
+            "field_label_en": "The Grade Child is Studying",
+            "field_value": ""
+          },
+          {
+            "field_number": "06.",
+            "field_label_si": "පියාගේ/මවගේ/භාරකරුගේ නම",
+            "field_label_ta": "தந்தை/தாய்/பாதுகாவலரின் பெயர்",
+            "field_label_en": "Name of Father/Mother/Guardian",
+            "field_value": ""
+          },
+          {
+            "field_number": "07.",
+            "field_label_si": "ලිපිනය",
+            "field_label_ta": "முகவரி",
+            "field_label_en": "Address",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දුරකථන අංකය",
+            "field_label_ta": "தொலைபேசி இல.",
+            "field_label_en": "Tel.No.",
+            "field_value": ""
+          },
+          {
+            "field_number": "08.",
+            "field_label_si": "අධ්‍යාපන කලාපය",
+            "field_label_ta": "கல்விப் வலயம்",
+            "field_label_en": "Educational Zone",
+            "field_value": ""
+          },
+          {
+            "field_number": "09.",
+            "field_label_si": "5 ශ්‍රේණිය ශිෂ්‍යත්ව විභාගයෙන් ලබා ඇති ලකුණු",
+            "field_label_ta": "5 ஆம் தர புலமைப்பரிசில் பரீட்சையில் பெற்ற புள்ளிகள்",
+            "field_label_en": "Mark Obtained in Grade 5 Scholarship (If Relevant)",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "විභාග අංකය (අදාළ නම් පමණි)",
+            "field_label_ta": "பரீட்சை இல.",
+            "field_label_en": "Index No.",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "වර්ෂය",
+            "field_label_ta": "வருடம்",
+            "field_label_en": "Year",
+            "field_value": ""
+          },
+          {
+            "field_number": "10.",
+            "field_label_si": "විශේෂ දක්ෂතා",
+            "field_label_ta": "விசேட திறமைகள்",
+            "field_label_en": "Special efficiencies",
+            "field_value": ""
+          },
+          {
+            "field_number": "11.",
+            "field_label_si": "පාසල් වෙනස් කිරීම සඳහා හේතුව",
+            "field_label_ta": "பாடசாலை மாற்றம் செய்வதற்குரிய காரணம்",
+            "field_label_en": "Reason for the change",
+            "field_value": ""
+          }
+        ]
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195712.png",
+      "flash": {
+        "field_count": 11,
+        "lat": 23.8051161999756,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "",
+            "field_label_si": "2023 වර්ෂයේ දී .......................................................................................... විද්‍යාලයේ පළමුවන ශ්‍රේණියට ඇතුළත් කිරීම සඳහා අයදුම් පත්‍රය",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "01.",
+            "field_label_si": "ඉල්ලුම් කරන පාසල :- (තමා බලාපොරොත්තු වන ක්‍රමවේදය අනුව වෙන වෙනම අයදුම් කළ යුතුය.)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "02.",
+            "field_label_si": "ළමයා පිළිබඳ විස්තර :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.1",
+            "field_label_si": "සම්පූර්ණ නම :- (උප්පැන්න සහතිකයේ සඳහන් පරිදි.)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.2",
+            "field_label_si": "මුලකුරු සමඟ නම (සිංහලෙන්) :- (අකුරු අතර ඉඩ තබා ලිවිය යුතුය. උදා - බී.එස්.එස්. පීරිස්)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.3",
+            "field_label_si": "මුලකුරු සමඟ නම (ඉංග්‍රීසියෙන්) :- (අකුරු අතර ඉඩ තබා ලිවිය යුතුය. උදා - B.S.S. PEIRIS)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.4",
+            "field_label_si": "ස්ත්‍රී / පුරුෂ භාවය :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.5",
+            "field_label_si": "ආගම :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.6",
+            "field_label_si": "ඉගෙනුම් මාධ්‍යය (සිංහල / දෙමළ) :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.7",
+            "field_label_si": "උපන් දිනය :- අවුරුද්ද ............ මාසය ............ දිනය ............",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.8",
+            "field_label_si": "2023 ජනවාරි මස 31 දිනට වයස :- අවුරුදු ............ මාස ............ දින ............",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          }
+        ]
+      },
+      "lite": {
+        "field_count": 9,
+        "lat": 3.3669163000013214,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "01",
+            "field_label_si": "නظම් කරනු ලබන වයස :- (සම සීමාවට ලක් කර ඇති නම් ම ඉල්ලුම් කළ යුතුය.)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.1",
+            "field_label_si": "සම්පූර්ණ නම :- (අකුරු වලින් වැඩි හෝ ලියන්න.)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.2",
+            "field_label_si": "මුලකුරු සමඟ නම (සිංහලෙන්) :- (අටට යොදනු ලබන නම යටින් ලියන්න. උදා:-බී.එස්.පී. පීරිස්)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.3",
+            "field_label_si": "මුලකුරු සමඟ නම (ඉංග්‍රීසියෙන්) :- (අටට යොදනු ලබන නම යටින් ලියන්න. උදා:- B.S.S. PEIRIS)",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.4",
+            "field_label_si": "ලිපිනය / ලිපිනය මාරුව :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.5",
+            "field_label_si": "දිස්ත්‍රික්කය :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.6",
+            "field_label_si": "ප්‍රාදේශීය ලේකම් කොට්ඨාසය :-",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.7",
+            "field_label_si": "දුරකථන අංකය :- ස්ථාවර .................................... ජංගම ....................................",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.8",
+            "field_label_si": "2023 වසරේ දෙසැම්බර් 31 දිනට වයස :- අවුරුදු .................................... මාස ....................................",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          }
+        ]
+      }
+    },
+    {
+      "image": "Screenshot 2026-09-24 195900.png",
+      "flash": {
+        "field_count": 14,
+        "lat": 10.58377230001497,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "",
+            "field_label_si": "ලියාපදිංචි අංකය (පැහැදිලිව සඳහන් කරන්න)",
+            "field_label_ta": "",
+            "field_label_en": "Registration No. (Indicate clearly)",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "අධ්‍යයනාංශය :",
+            "field_label_ta": "",
+            "field_label_en": "Department:",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "විභාග අංකය :",
+            "field_label_ta": "",
+            "field_label_en": "Index No:",
+            "field_value": ""
+          },
+          {
+            "field_number": "1. (අ)",
+            "field_label_si": "අගට යොදන නම",
+            "field_label_ta": "",
+            "field_label_en": "Surname:",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ආ)",
+            "field_label_si": "මුලකුරු සහිත නම",
+            "field_label_ta": "",
+            "field_label_en": "Name with Initials",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඇ)",
+            "field_label_si": "සම්පූර්ණ නම සිංහලෙන් :",
+            "field_label_ta": "",
+            "field_label_en": "Full Name in Sinhala :",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඈ)",
+            "field_label_si": "සම්පූර්ණ නම ඉංග්‍රීසියෙන් :",
+            "field_label_ta": "",
+            "field_label_en": "Full Name in English :",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඉ)",
+            "field_label_si": "පූජ්‍ය/මහතා/මිය/මෙනවිය ද යන වග :",
+            "field_label_ta": "",
+            "field_label_en": "Whether Rev./Mr./Mrs./Miss",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.",
+            "field_label_si": "ස්ථිර ලිපිනය :",
+            "field_label_ta": "",
+            "field_label_en": "Permanent Address",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.",
+            "field_label_si": "තාවකාලික ලිපිනය (අදාළ නම්)",
+            "field_label_ta": "",
+            "field_label_en": "Temporary Address (if applicable)",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.",
+            "field_label_si": "ලියාපදිංචිවීමේ ගාස්තු ගෙවන ලද දිනය",
+            "field_label_ta": "",
+            "field_label_en": "Date of payment for registration",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ගෙවූ මුදල :",
+            "field_label_ta": "",
+            "field_label_en": "Amount paid",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දිනය :",
+            "field_label_ta": "",
+            "field_label_en": "Date",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ශිෂ්‍යයාගේ අත්සන",
+            "field_label_ta": "",
+            "field_label_en": "Signature of Student",
+            "field_value": ""
+          }
+        ]
+      },
+      "lite": {
+        "field_count": 19,
+        "lat": 4.516456499986816,
+        "err": null,
+        "fields": [
+          {
+            "field_number": "",
+            "field_label_si": "ශ්‍රී පාලි මණ්ඩපය",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "කොළඹ විශ්වවිද්‍යාලය - ශ්‍රී ලංකාව",
+            "field_label_ta": "",
+            "field_label_en": "UNIVERSITY OF COLOMBO - SRI LANKA",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දෙවෙන / තෙවෙන / සිව්වන වසර",
+            "field_label_ta": "",
+            "field_label_en": "",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ලියාපදිංචිවීමේ අයදුම් පත්‍රය - 2021/2022",
+            "field_label_ta": "",
+            "field_label_en": "Registration Form - 2021/2022",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ලියාපදිංචි අංකය (පැහැදිලිව සඳහන් කරන්න)",
+            "field_label_ta": "",
+            "field_label_en": "Registration No. (Indicate clearly)",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "අධ්‍යයනාංශය :",
+            "field_label_ta": "",
+            "field_label_en": "Department :",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "විභාග අංකය :",
+            "field_label_ta": "",
+            "field_label_en": "Index No :",
+            "field_value": ""
+          },
+          {
+            "field_number": "1.(අ)",
+            "field_label_si": "අගයට යොමුදක නම",
+            "field_label_ta": "",
+            "field_label_en": "Surname :",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ආ)",
+            "field_label_si": "මූලක්ෂර සහිත නම",
+            "field_label_ta": "",
+            "field_label_en": "Name with Initials",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඇ)",
+            "field_label_si": "සම්පූර්ණ නම සිංහලෙන්",
+            "field_label_ta": "",
+            "field_label_en": "Full Name in Sinhala",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඈ)",
+            "field_label_si": "සම්පූර්ණ නම ඉංග්‍රීසියෙන්",
+            "field_label_ta": "",
+            "field_label_en": "Full Name in English",
+            "field_value": ""
+          },
+          {
+            "field_number": "(ඉ)",
+            "field_label_si": "පූජ්‍ය/මහතා/මිය/මෙනවිය ද යන්න වග",
+            "field_label_ta": "",
+            "field_label_en": "Whether Rev / Mr / Mrs / Miss",
+            "field_value": ""
+          },
+          {
+            "field_number": "2.",
+            "field_label_si": "ස්ථිර ලිපිනය :",
+            "field_label_ta": "",
+            "field_label_en": "Permanent Address :",
+            "field_value": ""
+          },
+          {
+            "field_number": "3.",
+            "field_label_si": "තාවකාලික ලිපිනය (අදාළ නම්)",
+            "field_label_ta": "",
+            "field_label_en": "Temporary Address (if applicable)",
+            "field_value": ""
+          },
+          {
+            "field_number": "4.",
+            "field_label_si": "ලියාපදිංචිවීමේ ගාස්තු ගෙවන ලද දිනය",
+            "field_label_ta": "",
+            "field_label_en": "Date of payment for registration",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ගෙවූ මුදල :",
+            "field_label_ta": "",
+            "field_label_en": "Amount paid",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ඉහත සඳහන් සියලුම තොරතුරු මා දන්නා පරිදි සත්‍ය හා නිවැරදි බව සහතික කරමි.",
+            "field_label_ta": "",
+            "field_label_en": "I certify that the above information is true and correct to the best of my knowledge.",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "දිනය :",
+            "field_label_ta": "",
+            "field_label_en": "Date",
+            "field_value": ""
+          },
+          {
+            "field_number": "",
+            "field_label_si": "ශිෂ්‍යයාගේ අත්සන",
+            "field_label_ta": "",
+            "field_label_en": "Signature of Student",
+            "field_value": ""
+          }
+        ]
+      }
+    }
+  ]
+}

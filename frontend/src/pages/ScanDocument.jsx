@@ -269,17 +269,17 @@ const ScanDocument = () => {
 
       {/* Instruction Card */}
       <div style={{
-        background: 'linear-gradient(to right, rgba(239, 246, 255, 0.8), rgba(255,255,255,0.5))',
-        border: '1px solid rgba(191, 219, 254, 0.5)',
+        background: 'var(--bg-glass)',
+        border: 'var(--glass-border)',
         borderRadius: 'var(--radius-lg)',
         padding: '1rem',
         display: 'flex',
         alignItems: 'flex-start',
         gap: '1rem',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+        boxShadow: 'var(--shadow-sm)'
       }}>
         <div style={{
-          width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'rgba(219, 234, 254, 0.6)',
+          width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'color-mix(in srgb, var(--primary) 15%, transparent)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)', flexShrink: 0
         }}>
           <FileText size={20} strokeWidth={2} />
@@ -333,9 +333,9 @@ const ScanDocument = () => {
       <div style={{
         flex: 1, position: 'relative', borderRadius: 'var(--radius-xl)',
         overflow: 'hidden',
-        background: 'linear-gradient(to bottom, #F8FAFC, #EFF6FF)',
-        border: '1px solid rgba(255,255,255,0.8)',
-        boxShadow: '0 8px 32px rgba(219,234,254,0.3)',
+        background: 'var(--bg-glass)',
+        border: 'var(--glass-border)',
+        boxShadow: 'var(--shadow-md)',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         minHeight: '280px'
       }}>
@@ -366,7 +366,7 @@ const ScanDocument = () => {
               <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '80px', height: '80px', background: 'rgba(219, 234, 254, 0.8)', borderRadius: '50%', filter: 'blur(15px)' }}></div>
               <ScanLine size={64} color="var(--primary)" strokeWidth={1} style={{ position: 'relative' }} />
             </div>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1E293B', margin: '0 0 0.25rem 0' }}>Align Document</h3>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>Align Document</h3>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>Place the document inside the frame</p>
           </div>
         )}
@@ -415,17 +415,17 @@ const ScanDocument = () => {
             
             {/* Info Box */}
             <div style={{
-              background: 'rgba(219, 234, 254, 0.4)',
+              background: 'color-mix(in srgb, var(--primary) 10%, transparent)',
               borderRadius: 'var(--radius-md)',
               padding: '1rem',
               display: 'flex',
               gap: '0.75rem',
               alignItems: 'flex-start'
             }}>
-              <div style={{ width: '1.25rem', height: '1.25rem', borderRadius: '50%', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0, marginTop: '2px' }}>
+              <div style={{ width: '1.25rem', height: '1.25rem', borderRadius: '50%', background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--on-primary)', flexShrink: 0, marginTop: '2px' }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>i</span>
               </div>
-              <p style={{ margin: 0, fontSize: '0.75rem', color: '#334155', lineHeight: '1.5' }}>
+              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--on-surface)', lineHeight: '1.5' }}>
                 වැදගත්: පරිලෝකනය කරන ලද ලේඛන ඔබේ උපාංගයේ සුරක්ෂිතව ගබඩා වන අතර පිටතට යවනු නොලැබේ.
               </p>
             </div>

@@ -62,7 +62,7 @@ const Header = () => {
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.05' }}>
               <h1 style={{ fontSize: '1.25rem', margin: '0 0 2px 0', fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.2px' }}>කටහඬ</h1>
               <h2 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.3px' }}>Katahanda</h2>
-              <span style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 500, marginTop: '3px', letterSpacing: '0.1px' }}>Speak it. Scan it. Done.</span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500, marginTop: '3px', letterSpacing: '0.1px' }}>Speak it. Scan it. Done.</span>
             </div>
           </div>
       </div>
@@ -111,24 +111,24 @@ const Header = () => {
               top: '3.5rem',
               right: 0,
               width: '300px',
-              background: 'rgba(255, 255, 255, 0.85)',
+              background: 'var(--bg-glass)',
               backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)',
-              border: '1px solid rgba(255, 255, 255, 1)',
+              border: 'var(--glass-border)',
               borderRadius: '1.25rem',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
+              boxShadow: 'var(--shadow-md)',
               overflow: 'hidden',
               zIndex: 100
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
-                <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#0F172A' }}>{language === 'si' ? 'දැනුම්දීම්' : 'Notifications'}</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', borderBottom: '1px solid rgba(128,128,128,0.1)' }}>
+                <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: 'var(--on-surface)' }}>{language === 'si' ? 'දැනුම්දීම්' : 'Notifications'}</h3>
                 <span style={{ fontSize: '0.75rem', color: 'var(--info)', fontWeight: 600, cursor: 'pointer' }}>{language === 'si' ? 'සියල්ල කියවූ ලෙස සලකුණු කරන්න' : 'Mark all read'}</span>
               </div>
               <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
                 {notifications.map((notif, i) => (
                   <div key={notif.id} style={{
                     padding: '1rem',
-                    borderBottom: i === notifications.length - 1 ? 'none' : '1px solid rgba(0,0,0,0.05)',
-                    background: notif.unread ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
+                    borderBottom: i === notifications.length - 1 ? 'none' : '1px solid rgba(128,128,128,0.08)',
+                    background: notif.unread ? 'color-mix(in srgb, var(--info) 6%, transparent)' : 'transparent',
                     display: 'flex',
                     gap: '0.75rem'
                   }}>
@@ -139,7 +139,7 @@ const Header = () => {
                     <div>
                       <h4 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: 600, color: 'var(--on-surface)' }}>{notif.title}</h4>
                       <p style={{ margin: '0 0 4px 0', fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>{notif.text}</p>
-                      <span style={{ fontSize: '0.65rem', color: '#94A3B8', fontWeight: 500 }}>{notif.time}</span>
+                      <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 500 }}>{notif.time}</span>
                     </div>
                   </div>
                 ))}
