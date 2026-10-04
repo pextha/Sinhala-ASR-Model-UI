@@ -23,8 +23,7 @@ _DEFAULT_TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 if os.path.isfile(_DEFAULT_TESSERACT_CMD):
     pytesseract.pytesseract.tesseract_cmd = _DEFAULT_TESSERACT_CMD
 
-_SINHALA_RE = re.compile(r"[\u0D80-\u0DFF]")
-_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sinhala_asr.db")
+from database import DB_PATH
 
 class LocalOCRProcessor:
     def __init__(
@@ -42,7 +41,7 @@ class LocalOCRProcessor:
         self.lang = lang
         self.psm = psm
         self.oem = oem
-        self.db_path = db_path or _DB_PATH
+        self.db_path = db_path or DB_PATH
         self.min_long_side = min_long_side
 
         self._validate_tesseract()

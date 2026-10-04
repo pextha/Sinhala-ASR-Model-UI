@@ -43,47 +43,100 @@ def transcribe_audio(file_bytes: bytes) -> dict:
             
     out = send_request()
     
-    # 2. Spawn if not running
+    # 2. Spawn if not running locally, or use Gemini cloud fallback
     if out is None:
-        print("[ASR Proxy] ASR worker not running. Spawning persistent background worker...")
-        script_path = os.path.join(os.path.dirname(__file__), "asr_worker.py")
         python_exe = r"D:\Research\results\sinhala-asr-final-model-v2\.venv\Scripts\python.exe"
-        
-        if not os.path.exists(python_exe):
-            raise RuntimeError(f"ASR Virtual Environment not found at {python_exe}. Please create it and install requirements.")
+        if os.path.exists(python_exe):
+            print("[ASR Proxy] ASR worker not running. Spawning persistent background worker...")
+            script_path = os.path.join(os.path.dirname(__file__), "asr_worker.py")
+            CREATE_NO_WINDOW = 0x08000000
+            DETACHED_PROCESS = 0x00000008
             
-        CREATE_NO_WINDOW = 0x08000000
-        DETACHED_PROCESS = 0x00000008
-        
-        log_file_path = os.path.join(os.path.dirname(__file__), "asr_worker.log")
-        log_file = open(log_file_path, "a")
-        
-        subprocess.Popen(
-            [python_exe, script_path], 
-            creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
-            stdout=log_file,
-            stderr=subprocess.STDOUT
-        )
-        
-        # Poll until ready
-        max_retries = 30
-        for i in range(max_retries):
-            time.sleep(2)
-            print(f"[ASR Proxy] Waiting for ASR worker to load models ({i+1}/{max_retries})...")
-            try:
-                req = urllib.request.Request("http://127.0.0.1:8002/health")
-                with urllib.request.urlopen(req, timeout=5) as response:
-                    if response.status == 200:
-                        print("[ASR Proxy] Worker is ready!")
-                        break
-            except urllib.error.URLError:
-                pass
-        else:
-            raise RuntimeError("[ASR Proxy] Failed to start ASR worker after 60 seconds.")
+            log_file_path = os.path.join(os.path.dirname(__file__), "asr_worker.log")
+            log_file = open(log_file_path, "a")
             
-        # Retry original request
-        out = send_request()
+            subprocess.Popen(
+                [python_exe, script_path], 
+                creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
+                stdout=log_file,
+                stderr=subprocess.STDOUT
+            )
+            
+            # Poll until ready
+            max_retries = 30
+            for i in range(max_retries):
+                time.sleep(2)
+                print(f"[ASR Proxy] Waiting for ASR worker to load models ({i+1}/{max_retries})...")
+                try:
+                    req = urllib.request.Request("http://127.0.0.1:8002/health")
+                    with urllib.request.urlopen(req, timeout=5) as response:
+                        if response.status == 200:
+                            print("[ASR Proxy] Worker is ready!")
+                            break
+                except urllib.error.URLError:
+                    pass
+            else:
+                print("[ASR Proxy] Failed to start local ASR worker after 60 seconds. Checking cloud fallback...")
+                
+            # Retry original request
+            out = send_request()
+
+        # Cloud fallback for Railway / cloud deployments using Gemini
         if out is None:
-            raise RuntimeError("[ASR Proxy] Worker started but request failed.")
+            if os.environ.get("GEMINI_API_KEY"):
+                print("[ASR] Using cloud Gemini transcription fallback...")
+                return transcribe_with_gemini(file_bytes)
+            raise RuntimeError("ASR worker unavailable and GEMINI_API_KEY is not configured.")
             
     return out
+
+
+def transcribe_with_gemini(file_bytes: bytes) -> dict:
+    """
+    Cloud fallback: Transcribe Sinhala audio directly using Gemini Multimodal Audio.
+    """
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("No ASR worker and GEMINI_API_KEY is not set.")
+    
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=api_key)
+    
+    mime_type = "audio/webm"
+    if file_bytes.startswith(b"RIFF"):
+        mime_type = "audio/wav"
+    elif file_bytes.startswith(b"\xff\xfb") or file_bytes.startswith(b"ID3"):
+        mime_type = "audio/mp3"
+    elif file_bytes.startswith(b"OggS"):
+        mime_type = "audio/ogg"
+
+    prompt = (
+        "Listen to this audio carefully and transcribe the spoken Sinhala words into accurate Sinhala Unicode text. "
+        "Do NOT translate into English. If the speech is in Sinhala, output Sinhala script. "
+        "Output ONLY the transcription without any preamble, explanation, or quotes."
+    )
+
+    models_to_try = ['gemini-3.5-flash-lite', 'gemini-3.5-flash']
+    last_err = None
+    for model_name in models_to_try:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=[
+                    types.Part.from_bytes(data=file_bytes, mime_type=mime_type),
+                    prompt
+                ]
+            )
+            text = (response.text or "").strip().strip('"\'')
+            return {
+                "transcript": text,
+                "confidence": 0.95
+            }
+        except Exception as e:
+            last_err = e
+            print(f"[ASR] Error transcribing with {model_name}: {e}")
+            continue
+
+    raise RuntimeError(f"Failed to transcribe audio with Gemini: {last_err}")

@@ -1,7 +1,15 @@
 import sqlite3
 import os
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "sinhala_asr.db")
+DATABASE_PATH = os.getenv("DATABASE_PATH")
+if DATABASE_PATH:
+    DB_PATH = DATABASE_PATH
+else:
+    DATA_DIR = os.getenv("DATA_DIR", os.path.dirname(__file__))
+    DB_PATH = os.path.join(DATA_DIR, "sinhala_asr.db")
+
+# Ensure directory for DB exists (needed if mounted at /app/data or /data)
+os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 
 
 def get_connection():

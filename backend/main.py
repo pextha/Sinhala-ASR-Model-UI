@@ -58,9 +58,15 @@ from fastapi.responses import FileResponse
 def health_check():
     return {"status": "healthy"}
 
-# Mount the built React frontend
-frontend_dist = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist")
-if os.path.isdir(frontend_dist):
+# Mount the built React frontend if present
+candidate_paths = [
+    os.environ.get("FRONTEND_DIST", ""),
+    os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist"),
+    os.path.join(os.path.dirname(__file__), "static"),
+    "/frontend/dist",
+]
+frontend_dist = next((p for p in candidate_paths if p and os.path.isdir(p)), None)
+if frontend_dist:
     app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dist, "assets")), name="assets")
     
     @app.get("/{full_path:path}")

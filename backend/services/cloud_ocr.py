@@ -38,35 +38,44 @@ def analyze_image_with_gemini(image_bytes: bytes) -> dict:
         "If there is a field number (e.g. '1.', '2', '(A)'), put it in field_number, otherwise empty string."
     )
     
-    max_retries = 2
-    delays = [2.5, 4.5]
+    models_to_try = ['gemini-3.5-flash', 'gemini-3.5-flash-lite']
     raw_text = None
-    
-    for attempt in range(max_retries + 1):
-        try:
-            response = client.models.generate_content(
-                model='gemini-3.5-flash',
-                contents=[prompt, img],
-                config={
-                    'http_options': {'timeout': 20},
-                    'response_mime_type': 'application/json',
-                    'response_schema': FormResponse,
-                }
-            )
-            raw_text = response.text.strip()
+    last_error = None
+
+    for model_name in models_to_try:
+        max_retries = 2
+        delays = [2.0, 4.0]
+        for attempt in range(max_retries + 1):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=[prompt, img],
+                    config={
+                        'http_options': {'timeout': 90000},
+                        'response_mime_type': 'application/json',
+                        'response_schema': FormResponse,
+                    }
+                )
+                raw_text = response.text.strip()
+                break
+            except Exception as e:
+                err_str = str(e)
+                last_error = e
+                if "429" in err_str:
+                    print(f"[CLOUD_OCR] Model {model_name} quota exceeded (429). Switching to fallback model...")
+                    break
+                elif ("503" in err_str or "time" in err_str.lower()) and attempt < max_retries:
+                    wait_time = delays[attempt]
+                    print(f"[CLOUD_OCR] Gemini API busy/timeout ({err_str}). Retrying {attempt + 1}/{max_retries} in {wait_time}s...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"[CLOUD_OCR] Error with model {model_name}: {e}")
+                    break
+        if raw_text:
             break
-        except Exception as e:
-            err_str = str(e)
-            if ("503" in err_str or "429" in err_str or "time" in err_str.lower()) and attempt < max_retries:
-                wait_time = delays[attempt]
-                print(f"[CLOUD_OCR] Gemini API busy/timeout ({err_str}). Retrying {attempt + 1}/{max_retries} in {wait_time}s...")
-                time.sleep(wait_time)
-            else:
-                print(f"[CLOUD_OCR] Error calling Gemini: {e}")
-                return {"error": f"Cloud OCR failed: {str(e)}"}
-                
+
     if not raw_text:
-         return {"error": "Cloud OCR failed: No text extracted."}
+        return {"error": f"Cloud OCR failed: {str(last_error or 'No text extracted.')}"}
          
     try:
         data = json.loads(raw_text)
