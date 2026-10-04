@@ -45,9 +45,21 @@ const ScanDocument = () => {
     return () => clearInterval(scanTimerRef.current);
   }, [isScanning]);
 
-  // Load templates on mount
+  // Load templates and restore active scanResult on mount
   useEffect(() => {
     loadTemplates();
+    try {
+      const saved = sessionStorage.getItem('scanResult');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && (parsed.field_details?.length || parsed.detected_fields?.length || parsed.raw_text)) {
+          setScanResult(parsed);
+          setScanComplete(true);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to restore saved scanResult in ScanDocument:", e);
+    }
   }, []);
 
   const loadTemplates = async () => {

@@ -14,7 +14,7 @@ import time
 
 _WORKER_URL = "http://127.0.0.1:8002/api/voice/transcribe"
 
-def transcribe_audio(file_bytes: bytes) -> dict:
+def transcribe_audio(file_bytes: bytes, content_type: str = "audio/webm") -> dict:
     """
     Sends audio bytes to the ASR worker, spawning it if necessary.
     Returns: {"transcript": str, "confidence": float}
@@ -26,7 +26,7 @@ def transcribe_audio(file_bytes: bytes) -> dict:
         req = urllib.request.Request(
             _WORKER_URL,
             data=file_bytes,
-            headers={'Content-Type': 'audio/webm'},
+            headers={'Content-Type': content_type or 'audio/webm'},
             method='POST',
         )
         try:
@@ -85,13 +85,13 @@ def transcribe_audio(file_bytes: bytes) -> dict:
         if out is None:
             if os.environ.get("GEMINI_API_KEY"):
                 print("[ASR] Using cloud Gemini transcription fallback...")
-                return transcribe_with_gemini(file_bytes)
+                return transcribe_with_gemini(file_bytes, content_type=content_type)
             raise RuntimeError("ASR worker unavailable and GEMINI_API_KEY is not configured.")
             
     return out
 
 
-def transcribe_with_gemini(file_bytes: bytes) -> dict:
+def transcribe_with_gemini(file_bytes: bytes, content_type: str = "audio/webm") -> dict:
     """
     Cloud fallback: Transcribe Sinhala audio directly using Gemini Multimodal Audio.
     """
@@ -104,6 +104,7 @@ def transcribe_with_gemini(file_bytes: bytes) -> dict:
 
     client = genai.Client(api_key=api_key)
     
+    base_ct = (content_type or "").split(";")[0].strip().lower()
     mime_type = "audio/webm"
     if file_bytes.startswith(b"RIFF"):
         mime_type = "audio/wav"
@@ -111,6 +112,12 @@ def transcribe_with_gemini(file_bytes: bytes) -> dict:
         mime_type = "audio/mp3"
     elif file_bytes.startswith(b"OggS"):
         mime_type = "audio/ogg"
+    elif file_bytes.startswith(b"\x1a\x45\xdf\xa3"):
+        mime_type = "audio/webm"
+    elif base_ct in {"audio/wav", "audio/mp3", "audio/ogg", "audio/webm", "audio/mp4", "audio/aac", "audio/flac"}:
+        mime_type = base_ct
+    elif "mp4" in base_ct or "m4a" in base_ct or "aac" in base_ct:
+        mime_type = "audio/mp4"
 
     prompt = (
         "Listen to this audio carefully and transcribe the spoken Sinhala words into accurate Sinhala Unicode text. "

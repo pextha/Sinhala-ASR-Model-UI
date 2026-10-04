@@ -8,8 +8,20 @@ ALLOWED_AUDIO_TYPES = {
     "audio/wav", "audio/wave", "audio/x-wav",
     "audio/mpeg", "audio/mp3", "audio/ogg",
     "audio/webm", "audio/mp4", "audio/aac",
+    "audio/x-m4a", "audio/m4a", "audio/3gpp",
     "application/octet-stream",  # generic fallback
 }
+
+def normalize_content_type(ct: str | None) -> str:
+    if not ct:
+        return "audio/webm"
+    return ct.split(";")[0].strip().lower()
+
+def is_allowed_audio(ct: str | None) -> bool:
+    if not ct:
+        return True
+    base = normalize_content_type(ct)
+    return base in ALLOWED_AUDIO_TYPES or base.startswith("audio/")
 
 
 @router.post("/transcribe", response_model=TranscribeResponse)
@@ -18,18 +30,19 @@ async def transcribe_audio(file: UploadFile = File(...)):
     ⭐ ASR endpoint — currently returns stub response.
     Connect your model in backend/services/asr.py.
     """
-    if file.content_type not in ALLOWED_AUDIO_TYPES:
+    if not is_allowed_audio(file.content_type):
         raise HTTPException(
             status_code=415,
             detail=f"Unsupported audio type: {file.content_type}. "
-                   f"Supported: wav, mp3, ogg, webm, aac"
+                   f"Supported: wav, mp3, ogg, webm, aac, mp4"
         )
 
     audio_bytes = await file.read()
     if len(audio_bytes) == 0:
         raise HTTPException(status_code=400, detail="Uploaded audio file is empty.")
 
-    result = asr.transcribe_audio(audio_bytes)
+    base_type = normalize_content_type(file.content_type)
+    result = asr.transcribe_audio(audio_bytes, content_type=base_type)
 
     return TranscribeResponse(
         success=True,
@@ -68,15 +81,16 @@ async def voice_fill(
     """
     End-to-end voice fill: ASR -> NLP -> OCR-like structure.
     """
-    if file.content_type not in ALLOWED_AUDIO_TYPES:
-        raise HTTPException(415, detail="Unsupported audio type.")
+    if not is_allowed_audio(file.content_type):
+        raise HTTPException(415, detail=f"Unsupported audio type: {file.content_type}")
 
     audio_bytes = await file.read()
     if len(audio_bytes) == 0:
         raise HTTPException(400, detail="Empty audio.")
 
+    base_type = normalize_content_type(file.content_type)
     # 1. ASR
-    asr_res = asr.transcribe_audio(audio_bytes)
+    asr_res = asr.transcribe_audio(audio_bytes, content_type=base_type)
     if not asr_res:
         raise HTTPException(500, detail="ASR engine failed.")
         

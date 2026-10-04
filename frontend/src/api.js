@@ -125,9 +125,10 @@ export const voiceApi = {
    * Send an audio Blob to the ASR stub endpoint.
    * Returns { success, transcript, language, confidence, message }
    */
-    transcribe: (audioBlob) => {
+  transcribe: (audioBlob) => {
     const formData = new FormData();
-    formData.append("file", audioBlob, "recording.webm");
+    const ext = audioBlob.type?.includes("mp4") ? "mp4" : (audioBlob.type?.includes("ogg") ? "ogg" : "webm");
+    formData.append("file", audioBlob, `recording.${ext}`);
     return apiFetch(`${BASE_URL}/api/voice/transcribe`, {
       method: "POST",
       body: formData,
@@ -145,7 +146,8 @@ export const voiceApi = {
   fill: (fieldLabel, audioBlob) => {
     const formData = new FormData();
     formData.append("field_label", fieldLabel);
-    formData.append("file", audioBlob, "recording.webm");
+    const ext = audioBlob.type?.includes("mp4") ? "mp4" : (audioBlob.type?.includes("ogg") ? "ogg" : "webm");
+    formData.append("file", audioBlob, `recording.${ext}`);
     return apiFetch(`${BASE_URL}/api/voice/fill`, {
       method: "POST",
       body: formData,
