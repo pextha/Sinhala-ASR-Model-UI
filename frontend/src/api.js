@@ -16,17 +16,17 @@
  * ───────────────────────────────────────────────────────────────────────────
  */
 
-const USE_NGROK = false; 
-const NGROK_URL = ""; 
-const LAPTOP_WIFI_IP = "192.168.8.141"; // Found via ipconfig
+// ─── PERMANENT CLOUD BACKEND (RAILWAY) ───────────────────────────────────────
+const RAILWAY_URL = "https://sinhala-asr-model-ui-production.up.railway.app";
 
 // BASE_URL selection:
-//   • Capacitor native app (file:// / capacitor://) → needs absolute URL (WiFi or ngrok)
-//   • Any browser (localhost dev server OR ngrok) → use "" so requests go to
-//     the same origin, which is already tunnelled through ngrok.
-const BASE_URL = (typeof window !== "undefined" && window.location.protocol === "capacitor:")
-  ? (USE_NGROK ? NGROK_URL : `http://${LAPTOP_WIFI_IP}:8000`)
-  : ""; // relative path — works for both Vite dev proxy and ngrok browser
+//   • Capacitor native Android app (capacitor://) → needs absolute URL to Railway
+//   • Local dev server (localhost) → can proxy or connect to Railway directly
+//   • Browser on Railway (https://sinhala-asr-model-ui-production.up.railway.app) → relative ""
+const isCapacitor = typeof window !== "undefined" && (window.location.protocol === "capacitor:" || window.location.protocol === "ionic:");
+const isLocalhost = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+const BASE_URL = isCapacitor ? RAILWAY_URL : (isLocalhost ? RAILWAY_URL : "");
 
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
