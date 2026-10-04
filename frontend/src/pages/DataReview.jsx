@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Database, Save, AlertCircle, Loader2, Trash2, FileText, 
   Mic, AudioLines, CheckCircle2, ChevronDown, ChevronUp, 
-  ArrowLeft, ArrowRight, PlusCircle, Check, X, Edit3, CloudCheck
+  ArrowLeft, ArrowRight, PlusCircle, Check, X, Edit3, CloudCheck, RotateCcw
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { recordsApi } from '../api';
@@ -142,6 +142,8 @@ const DataReview = () => {
 
       setSuccess(true);
       sessionStorage.removeItem('scanResult');
+      sessionStorage.removeItem('targetVoiceFieldIndex');
+      sessionStorage.setItem('formResetNeeded', 'true');
       setActiveFormFields([]);
       
       // Load updated records
@@ -158,6 +160,8 @@ const DataReview = () => {
   const handleDiscardForm = () => {
     if (window.confirm("ඔබට මෙම පෝරමය ඉවත් කර පෙර වාර්තා වෙත යාමට අවශ්‍යද? (Discard this form?)")) {
       sessionStorage.removeItem('scanResult');
+      sessionStorage.removeItem('targetVoiceFieldIndex');
+      sessionStorage.setItem('formResetNeeded', 'true');
       setActiveFormFields([]);
       loadRecords();
     }
@@ -429,7 +433,12 @@ const DataReview = () => {
         </div>
 
         <button
-          onClick={() => navigate('/voice')}
+          onClick={() => {
+            sessionStorage.removeItem('scanResult');
+            sessionStorage.removeItem('targetVoiceFieldIndex');
+            sessionStorage.setItem('formResetNeeded', 'true');
+            navigate('/voice');
+          }}
           style={{
             background: 'var(--primary)', color: 'var(--on-primary)',
             border: 'none', borderRadius: 'var(--radius-pill)',
@@ -449,13 +458,35 @@ const DataReview = () => {
           animate={{ opacity: 1, scale: 1 }}
           className="glass-panel" 
           style={{
-            padding: '0.85rem 1rem', border: '1px solid var(--success)',
+            padding: '1rem', border: '1px solid var(--success)',
             background: 'color-mix(in srgb, var(--success) 12%, transparent)',
-            color: 'var(--success)', fontSize: '0.9rem', fontWeight: 600,
-            display: 'flex', alignItems: 'center', gap: '0.6rem'
+            borderRadius: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.65rem'
           }}
         >
-          <CheckCircle2 size={18} /> {t('review.upload_success') || "පෝරමය සාර්ථකව දත්ත ගබඩාවට ඇතුළත් කරන ලදී!"}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--success)', fontSize: '0.95rem', fontWeight: 700 }}>
+            <CheckCircle2 size={20} /> {t('review.upload_success') || "පෝරමය සාර්ථකව දත්ත ගබඩාවට ඇතුළත් කරන ලදී!"}
+          </div>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            පෝරමය සාර්ථකව සුරකින ලදී. ඊළඟ නව පෝරමය පිරවීම ආරම්භ කරන්න.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              sessionStorage.removeItem('scanResult');
+              sessionStorage.removeItem('targetVoiceFieldIndex');
+              sessionStorage.setItem('formResetNeeded', 'true');
+              navigate('/voice');
+            }}
+            className="btn-primary"
+            style={{
+              padding: '0.65rem 1.25rem', fontSize: '0.875rem', fontWeight: 700,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              borderRadius: 'var(--radius-pill)', border: 'none', cursor: 'pointer', width: '100%',
+              marginTop: '0.25rem'
+            }}
+          >
+            <RotateCcw size={16} /> නව පෝරමයක් ආරම්භ කරන්න (Start Next Form)
+          </button>
         </motion.div>
       )}
 
@@ -493,7 +524,12 @@ const DataReview = () => {
               <FileText size={16} /> Scan Form
             </button>
             <button 
-              onClick={() => navigate('/voice')}
+              onClick={() => {
+                sessionStorage.removeItem('scanResult');
+                sessionStorage.removeItem('targetVoiceFieldIndex');
+                sessionStorage.setItem('formResetNeeded', 'true');
+                navigate('/voice');
+              }}
               className="btn-primary"
               style={{ padding: '0.65rem 1.25rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}
             >

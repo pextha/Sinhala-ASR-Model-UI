@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { voiceApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
 
-const DEFAULT_FORM_FIELDS = [
+const getFreshDefaultFields = () => [
   { field_number: "1.", field_label_si: "සම්පූර්ණ නම", field_label_en: "Full Name", field_value: "", confidence: 1.0 },
   { field_number: "2.", field_label_si: "උපන් දිනය", field_label_en: "Date of Birth", field_value: "", confidence: 1.0 },
   { field_number: "3.", field_label_si: "ජාතික හැඳුනුම්පත් අංකය", field_label_en: "NIC Number", field_value: "", confidence: 1.0 },
@@ -28,7 +28,7 @@ const VoiceEntry = () => {
   const [error, setError] = useState(null);
   
   // Dynamic fields list
-  const [fieldsList, setFieldsList] = useState(DEFAULT_FORM_FIELDS);
+  const [fieldsList, setFieldsList] = useState(getFreshDefaultFields);
   const [selectedFieldIndex, setSelectedFieldIndex] = useState(0);
   const [isPlayingTTS, setIsPlayingTTS] = useState(false);
   const [hasScannedForm, setHasScannedForm] = useState(false);
@@ -38,9 +38,36 @@ const VoiceEntry = () => {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
 
+  // Complete reset to clean blank form
+  const handleResetForm = (confirmPrompt = false) => {
+    if (confirmPrompt && !window.confirm("පෝරමය මුල සිට ආරම්භ කිරීමට (Reset කිරීමට) ඔබට අවශ්‍යද? (Start a fresh form?)")) {
+      return;
+    }
+    sessionStorage.removeItem('scanResult');
+    sessionStorage.removeItem('targetVoiceFieldIndex');
+    sessionStorage.removeItem('formResetNeeded');
+    setLastFilledResult(null);
+    setSelectedFieldIndex(0);
+    setHasScannedForm(false);
+    const fresh = getFreshDefaultFields();
+    setFieldsList(fresh);
+    sessionStorage.setItem('scanResult', JSON.stringify({
+      success: true,
+      field_count: fresh.length,
+      field_details: fresh
+    }));
+  };
+
   // Load fields from scanned form or initialize with defaults
   useEffect(() => {
     try {
+      // If previous form was completed/done, refresh to blank form
+      const isResetNeeded = sessionStorage.getItem('formResetNeeded');
+      if (isResetNeeded) {
+        handleResetForm(false);
+        return;
+      }
+
       const targetIdxStr = sessionStorage.getItem('targetVoiceFieldIndex');
       let targetIdx = 0;
       if (targetIdxStr !== null) {
@@ -54,7 +81,7 @@ const VoiceEntry = () => {
         if (parsed.field_details && parsed.field_details.length > 0) {
           setFieldsList(parsed.field_details);
           setSelectedFieldIndex(Math.min(targetIdx, parsed.field_details.length - 1));
-          setHasScannedForm(true);
+          setHasScannedForm(Boolean(parsed.is_scanned || parsed.image_preview));
           return;
         } else if (parsed.detected_fields && parsed.detected_fields.length > 0) {
           const generated = parsed.detected_fields.map((f, i) => ({
@@ -71,17 +98,11 @@ const VoiceEntry = () => {
         }
       }
 
-      setFieldsList(DEFAULT_FORM_FIELDS);
-      setSelectedFieldIndex(Math.min(targetIdx, DEFAULT_FORM_FIELDS.length - 1));
-      sessionStorage.setItem('scanResult', JSON.stringify({
-        success: true,
-        field_count: DEFAULT_FORM_FIELDS.length,
-        field_details: DEFAULT_FORM_FIELDS
-      }));
+      handleResetForm(false);
 
     } catch (e) {
       console.error('Failed to load fields in VoiceEntry:', e);
-      setFieldsList(DEFAULT_FORM_FIELDS);
+      handleResetForm(false);
     }
   }, []);
 
@@ -292,16 +313,29 @@ const VoiceEntry = () => {
         </div>
       </div>
 
-      {/* Language / Sound Filter Toggle */}
+      {/* Language / Sound Filter & New Form Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 0.25rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
           <span style={{
-            padding: '0.35rem 1rem', fontSize: '0.8rem', fontWeight: 600,
+            padding: '0.35rem 0.85rem', fontSize: '0.8rem', fontWeight: 600,
             borderRadius: '2rem', border: '1.5px solid var(--primary)',
             color: 'var(--primary)', background: 'transparent'
           }}>
             සිංහල (SI)
           </span>
+          <button 
+            type="button"
+            onClick={() => handleResetForm(true)}
+            style={{
+              padding: '0.35rem 0.75rem', fontSize: '0.75rem', fontWeight: 600,
+              borderRadius: '2rem', border: '1px solid rgba(255,255,255,0.15)',
+              color: 'var(--text-muted)', background: 'var(--bg-glass)', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: '4px'
+            }}
+            title="Reset to a blank form (පෝරමය මුල සිට ආරම්භ කරන්න)"
+          >
+            <RotateCcw size={12} /> නව පෝරමයක්
+          </button>
         </div>
         <button 
           type="button"
@@ -668,6 +702,36 @@ const VoiceEntry = () => {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* All Fields Completed Banner with Reset Option */}
+        {progressPercent === 100 && (
+          <div style={{
+            background: 'rgba(46,125,50,0.12)',
+            border: '1px solid rgba(46,125,50,0.35)',
+            borderRadius: '0.75rem',
+            padding: '0.65rem 0.85rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.5rem'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--success)', fontSize: '0.825rem', fontWeight: 600 }}>
+              <CheckCircle2 size={16} /> සියලුම ක්ෂේත්‍ර සම්පූර්ණයි!
+            </div>
+            <button
+              type="button"
+              onClick={() => handleResetForm(true)}
+              style={{
+                fontSize: '0.75rem', color: 'var(--primary)', background: 'transparent',
+                border: '1px solid var(--primary)', borderRadius: '1rem', padding: '0.25rem 0.6rem',
+                fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px'
+              }}
+              title="Start a new form"
+            >
+              <RotateCcw size={12} /> නව පෝරමයක්
+            </button>
           </div>
         )}
 

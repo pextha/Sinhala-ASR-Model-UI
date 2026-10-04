@@ -481,7 +481,10 @@ const ScanDocument = () => {
                 </div>
               )}
             </div>
-            <button className="btn-primary" onClick={() => navigate('/voice')}>
+            <button className="btn-primary" onClick={() => {
+              sessionStorage.removeItem('formResetNeeded');
+              navigate('/voice');
+            }}>
               {t('scan.start_voice')} <ArrowRight size={20} />
             </button>
           </motion.div>
@@ -666,7 +669,10 @@ const ScanDocument = () => {
                 )}
                 <button 
                   className="btn-primary" 
-                  onClick={() => navigate('/voice')}
+                  onClick={() => {
+                    sessionStorage.removeItem('formResetNeeded');
+                    navigate('/voice');
+                  }}
                   style={{ flex: 1, padding: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                 >
                   Fill Form <ArrowRight size={18} />
