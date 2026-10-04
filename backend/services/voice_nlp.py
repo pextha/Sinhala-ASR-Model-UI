@@ -10,33 +10,44 @@ def extract_answer_from_voice(field_label: str, raw_asr_text: str) -> dict:
     if not api_key:
         return {"error": "GEMINI_API_KEY environment variable is not set."}
 
+    if not raw_asr_text or not raw_asr_text.strip():
+        return {"answer": ""}
+
     client = genai.Client(api_key=api_key)
     
     prompt = (
-        f"ප්රශ්නය: {field_label}\n"
-        f"පරිශීලකයාගේ කතා පිළිතුර (raw transcript): {raw_asr_text}\n\n"
-        "ඉහත පිළිතුරෙන් ප්රශ්නයට අදාළ පිළිතුර විතරක් උපුටාගෙන (ප්රශ්නය නැවත කීම, filler words, කතා විලාසය ඉවත් කරලා), "
-        "එය විධිමත් ලිඛිත සිංහල භාෂාවට පරිවර්තනය කරන්න, රාජ්ය ආයතන ෆෝරමයකට සුදුසු විදිහට. "
-        "IMPORTANT: If the transcript does not clearly contain an answer to the question, return an empty string for the answer rather than guessing. "
-        "පිළිතුරක් නැත්නම් හිස් string එකක් return කරන්න.\n\n"
-        "JSON විදිහට පිළිතුර දෙන්න: {\"answer\": \"...\"}"
+        f"පෝරමයේ ප්‍රශ්නය/ක්ෂේත්‍රය: \"{field_label}\"\n"
+        f"පරිශීලකයා පැවසූ පිළිතුර (Raw Transcript): \"{raw_asr_text}\"\n\n"
+        "කාර්යය:\n"
+        "ඉහත පරිශීලකයාගේ පිළිතුරෙන් අදාළ ප්‍රශ්නයට ගැලපෙන පිළිතුර පමණක් උපුටාගෙන, "
+        "රාජ්‍ය ආයතන ෆෝරමයකට සුදුසු විධිමත් ලිඛිත සිංහලෙන් හෝ නිවැරදි ආකෘතියෙන් (උදා: දිනයක් නම් 2024-01-01 හෝ 2024 ජනවාරි 01, "
+        "නමක් නම් නිවැරදි නම, අංකයක් නම් පැහැදිලි අංකය) සකස් කරන්න.\n"
+        "වැදගත්: පරිශීලකයා ප්‍රශ්නයට අදාළව කිසිවක් පවසා නැත්නම් පමණක් හිස් string (\"\") එකක් දෙන්න. "
+        "පරිශීලකයා සෘජුවම පිළිතුර පමණක් පැවසුවද එය අදාළ පිළිතුර ලෙස ගන්න.\n\n"
+        "JSON ආකෘතියෙන් පමණක් පිළිතුර ලබාදෙන්න:\n"
+        "{\"answer\": \"...\"}"
     )
 
-    try:
-        response = client.models.generate_content(
-            model='gemini-3.5-flash-lite',
-            contents=prompt,
-        )
-        # Parse the JSON response
-        text = response.text
-        # Cleanup in case the model returns markdown JSON block
-        if "```json" in text:
-            text = text.split("```json")[1].split("```")[0].strip()
-        elif "```" in text:
-            text = text.split("```")[1].strip()
-            
-        result = json.loads(text)
-        return {"answer": result.get("answer", "")}
-    except Exception as e:
-        print(f"Error calling Gemini: {e}")
-        return {"error": str(e)}
+    models_to_try = ['gemini-3.5-flash-lite', 'gemini-3.5-flash']
+    for model_name in models_to_try:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            text = (response.text or "").strip()
+            if "```json" in text:
+                text = text.split("```json")[1].split("```")[0].strip()
+            elif "```" in text:
+                text = text.split("```")[1].strip()
+                
+            result = json.loads(text)
+            ans = result.get("answer", "").strip()
+            if not ans and raw_asr_text.strip():
+                ans = raw_asr_text.strip()
+            return {"answer": ans}
+        except Exception as e:
+            print(f"[Voice NLP] Error with {model_name}: {e}")
+            continue
+
+    return {"answer": raw_asr_text.strip()}

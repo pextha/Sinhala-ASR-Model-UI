@@ -99,16 +99,30 @@ async def voice_fill(
         
         # 1. ASR
         asr_res = asr.transcribe_audio(audio_bytes, content_type=base_type)
-        if not asr_res:
-            raise HTTPException(500, detail="ASR engine failed.")
-            
-        raw_text = asr_res.get("transcript", "")
-        confidence = asr_res.get("confidence", 0.0)
+        raw_text = asr_res.get("transcript", "") if asr_res else ""
+        confidence = asr_res.get("confidence", 0.0) if asr_res else 0.0
         print(f"[Voice Fill] ASR raw transcript: {raw_text!r}")
+        
+        if not raw_text or not raw_text.strip():
+            return {
+                "success": False,
+                "message": "හඬ පැහැදිලිව ඇසුණේ නැත. කරුණාකර මයික්‍රෆෝනයට ළංවී පැහැදිලිව කතා කරන්න. (No speech detected. Please speak closer to the mic.)",
+                "raw_text": "",
+                "field_details": [
+                    {
+                        "field_label_si": field_label,
+                        "field_label_en": field_label,
+                        "field_value": "",
+                        "confidence": 0.0
+                    }
+                ]
+            }
         
         # 2. NLP Extraction
         nlp_res = extract_answer_from_voice(field_label, raw_text)
         final_value = nlp_res.get("answer", "") if "error" not in nlp_res else ""
+        if not final_value and raw_text.strip():
+            final_value = raw_text.strip()
         print(f"[Voice Fill] Extracted value: {final_value!r}")
         
         # 3. OCR-like Structure
@@ -128,4 +142,16 @@ async def voice_fill(
         raise
     except Exception as e:
         print(f"[Voice Fill ERROR]: {e}")
-        raise HTTPException(500, detail=f"Voice processing failed: {str(e)}")
+        return {
+            "success": False,
+            "message": f"හඬ හඳුනාගැනීම අසාර්ථක විය: {str(e)}",
+            "raw_text": "",
+            "field_details": [
+                {
+                    "field_label_si": field_label,
+                    "field_label_en": field_label,
+                    "field_value": "",
+                    "confidence": 0.0
+                }
+            ]
+        }

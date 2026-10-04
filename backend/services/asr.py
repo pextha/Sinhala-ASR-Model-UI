@@ -114,15 +114,28 @@ def transcribe_with_gemini(file_bytes: bytes, content_type: str = "audio/webm") 
         mime_type = "audio/ogg"
     elif file_bytes.startswith(b"\x1a\x45\xdf\xa3"):
         mime_type = "audio/webm"
+    elif file_bytes[4:8] == b"ftyp" or file_bytes.startswith(b"\x00\x00\x00"):
+        mime_type = "audio/mp4"
+    elif file_bytes.startswith(b"\xff\xf1") or file_bytes.startswith(b"\xff\xf9"):
+        mime_type = "audio/aac"
     elif base_ct in {"audio/wav", "audio/mp3", "audio/ogg", "audio/webm", "audio/mp4", "audio/aac", "audio/flac"}:
         mime_type = base_ct
-    elif "mp4" in base_ct or "m4a" in base_ct or "aac" in base_ct:
+    elif "mp4" in base_ct or "m4a" in base_ct:
         mime_type = "audio/mp4"
 
+    if len(file_bytes) < 1000:
+        print(f"[ASR] Audio file too short ({len(file_bytes)} bytes). Skipping API call.")
+        return {"transcript": "", "confidence": 0.0}
+
     prompt = (
-        "Listen to this audio carefully and transcribe the spoken Sinhala words into accurate Sinhala Unicode text. "
-        "Do NOT translate into English. If the speech is in Sinhala, output Sinhala script. "
-        "Output ONLY the transcription without any preamble, explanation, or quotes."
+        "You are an expert Sinhala speech recognition (ASR) system. "
+        "Listen carefully to this audio recording and transcribe everything spoken accurately into Sinhala text. "
+        "Rules:\n"
+        "1. Transcribe spoken Sinhala speech into Sinhala script (Unicode).\n"
+        "2. If English names, dates, numbers, or acronyms (e.g. NIC, ID, January, 2024) are spoken, transcribe them clearly in standard format.\n"
+        "3. Do NOT translate into English. Keep the spoken meaning in Sinhala.\n"
+        "4. Ignore background noise or mic clicks.\n"
+        "5. Output ONLY the transcription text. No explanation, quotes, or timestamps."
     )
 
     models_to_try = ['gemini-3.5-flash-lite', 'gemini-3.5-flash']
@@ -137,13 +150,17 @@ def transcribe_with_gemini(file_bytes: bytes, content_type: str = "audio/webm") 
                 ]
             )
             text = (response.text or "").strip().strip('"\'')
-            return {
-                "transcript": text,
-                "confidence": 0.95
-            }
+            if text.lower() in {"<noise>", "<silence>", "noise", "silence", "00:00", "0:00", "[noise]", "[silence]"}:
+                text = ""
+            if text:
+                return {
+                    "transcript": text,
+                    "confidence": 0.95
+                }
         except Exception as e:
             last_err = e
             print(f"[ASR] Error transcribing with {model_name}: {e}")
             continue
 
-    raise RuntimeError(f"Failed to transcribe audio with Gemini: {last_err}")
+    print(f"[ASR] No speech detected or models returned empty/failed: {last_err}")
+    return {"transcript": "", "confidence": 0.0}

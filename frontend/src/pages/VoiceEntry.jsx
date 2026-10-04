@@ -72,9 +72,9 @@ const VoiceEntry = () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          noiseSuppression,
-          echoCancellation: true,
-          sampleRate: 16000,
+          echoCancellation: false,
+          noiseSuppression: true,
+          autoGainControl: true,
         }
       });
 
@@ -99,8 +99,9 @@ const VoiceEntry = () => {
 
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
-        if (audioChunksRef.current.length === 0) {
-          setError('No audio recorded. Please try again.');
+        const totalBytes = audioChunksRef.current.reduce((acc, c) => acc + c.size, 0);
+        if (totalBytes < 1500) {
+          setError('පටිගත කිරීම කෙටි වැඩියි. කරුණාකර තත්පර 1-2ක් පැහැදිලිව කතා කරන්න. (Recording too short. Please speak clearly for at least 1-2 seconds.)');
           setIsProcessing(false);
           return;
         }
@@ -109,7 +110,7 @@ const VoiceEntry = () => {
         await sendToBackend(audioBlob);
       };
 
-      mediaRecorder.start(100);
+      mediaRecorder.start(250);
       setIsRecording(true);
     } catch (err) {
       setError('Microphone access denied. Please grant microphone permission in app settings.');
@@ -121,10 +122,7 @@ const VoiceEntry = () => {
   const startRecording = () => {
     setError(null);
     setLastFilledResult(null);
-    setIsPlayingTTS(true);
-    playFieldAudio(selectedField, () => {
-      doRecording();
-    });
+    doRecording();
   };
 
   const stopRecording = () => {
@@ -141,7 +139,16 @@ const VoiceEntry = () => {
       const cleanLabel = selectedField.replace(/^[\d\.\(\)\w\s]+\s*-\s*|^[\d\.\(\)]+\s*/, '') || selectedField;
       const result = await voiceApi.fill(cleanLabel, audioBlob);
       
+      if (result.success === false && result.message) {
+        setError(result.message);
+        return;
+      }
+
       const filledValue = result.field_details?.[0]?.field_value || result.raw_text || "";
+      if (!filledValue) {
+        setError('හඬින් පිළිතුරක් හඳුනාගත නොහැකි විය. කරුණාකර මයික්‍රෆෝනයට ළංවී නැවත කතා කරන්න.');
+        return;
+      }
       
       setLastFilledResult({
         field: selectedField,
