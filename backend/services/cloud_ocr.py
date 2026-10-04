@@ -38,7 +38,7 @@ def analyze_image_with_gemini(image_bytes: bytes) -> dict:
         "If there is a field number (e.g. '1.', '2', '(A)'), put it in field_number, otherwise empty string."
     )
     
-    models_to_try = ['gemini-3.5-flash', 'gemini-3.5-flash-lite']
+    models_to_try = ['gemini-3.5-flash-lite', 'gemini-3.5-flash']
     raw_text = None
     last_error = None
 
