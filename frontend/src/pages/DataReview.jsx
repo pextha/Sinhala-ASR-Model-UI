@@ -187,12 +187,12 @@ const DataReview = () => {
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -15 }}
-        style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', height: '100%', paddingBottom: '2.5rem' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', width: '100%', paddingBottom: '3.5rem' }}
       >
         {/* Top Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0 0.25rem' }}>
           <div>
-            <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
+            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
               {t('review.digital_form') || "ඩිජිටල් පෝරම සමාලෝචනය"}
             </h2>
             <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-muted)' }}>
@@ -257,7 +257,7 @@ const DataReview = () => {
         )}
 
         {/* Form Fields List (All Editable) */}
-        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingRight: '2px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {activeFormFields.map((field, idx) => {
             const isFilled = Boolean(field.field_value && field.field_value.trim().length > 0);
             const labelText = (field.field_number ? field.field_number + " " : "") + (field.field_label_si || field.field_label_en || `Field ${idx + 1}`);
@@ -415,12 +415,12 @@ const DataReview = () => {
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -15 }}
-      style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingBottom: '2.5rem', gap: '1.25rem' }}
+      style={{ display: 'flex', flexDirection: 'column', width: '100%', paddingBottom: '3.5rem', gap: '1.25rem' }}
     >
       {/* Page Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 0.25rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
             {t('review.all_saved') || "සුරකින ලද වාර්තා"}
           </h2>
           <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-muted)' }}>
@@ -461,16 +461,16 @@ const DataReview = () => {
 
       {/* Database Content */}
       {loadingRecords ? (
-        <div className="glass-panel" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <div className="glass-panel" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
           <Loader2 size={40} className="animate-spin" color="var(--primary)" />
         </div>
       ) : records.length === 0 ? (
         /* Empty State */
         <div style={{
-          flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           background: 'var(--bg-glass)', backdropFilter: 'blur(20px)',
           border: 'var(--glass-border)', borderRadius: '1.5rem',
-          boxShadow: 'var(--shadow-md)', padding: '2rem', textAlign: 'center'
+          boxShadow: 'var(--shadow-md)', padding: '2rem', textAlign: 'center', minHeight: '300px'
         }}>
           <div style={{ position: 'relative', width: '140px', height: '140px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <div style={{ position: 'absolute', width: '110px', height: '110px', borderRadius: '50%', background: 'color-mix(in srgb, var(--primary) 12%, transparent)' }}></div>
@@ -503,7 +503,7 @@ const DataReview = () => {
         </div>
       ) : (
         /* Records List */
-        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingRight: '2px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {records.map((r) => {
             const isExpanded = expandedRecordId === r.id;
             let parsedFields = null;

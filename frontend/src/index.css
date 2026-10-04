@@ -290,8 +290,8 @@ button {
 .page-wrapper {
   flex: 1;
   overflow-y: auto;
-  /* 5.5rem = nav bar 4rem + FAB overhang ~1rem + small buffer */
-  padding: 1.25rem 1.25rem 5.5rem 1.25rem;
+  /* 7rem ensures all bottom buttons clear the floating navigation and central mic FAB */
+  padding: 1.25rem 1.25rem 7rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
