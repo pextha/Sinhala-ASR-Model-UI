@@ -3,9 +3,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const translations = {
   en: {
     'nav.dashboard': 'Dashboard',
-    'nav.scan': 'Smart Scan',
+    'nav.scan': 'Scan',
     'nav.voice': 'Voice Entry',
-    'nav.review': 'Saved Records',
+    'nav.review': 'Records',
     'nav.settings': 'Settings',
     'status.online': 'Online - Cloud Sync Active',
     'status.offline': 'Offline Mode',
@@ -78,10 +78,10 @@ const translations = {
     'settings.about': 'About Katahanda'
   },
   si: {
-    'nav.dashboard': 'පාලක පුවරුව',
-    'nav.scan': 'ස්මාර්ට් ස්කෑන්',
-    'nav.voice': 'කටහඬ ඇතුළත් කිරීම',
-    'nav.review': 'සුරැකූ දත්ත',
+    'nav.dashboard': 'මුල් පිටුව',
+    'nav.scan': 'ස්කෑන්',
+    'nav.voice': 'හඬ ආදානය',
+    'nav.review': 'වාර්තා',
     'nav.settings': 'සැකසුම්',
     'status.online': 'මාර්ගගතයි - ක්ලවුඩ් සක්‍රියයි',
     'status.offline': 'නොබැඳි මාදිලිය',
