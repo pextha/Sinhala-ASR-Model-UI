@@ -24,20 +24,25 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# ── CORS — allow the React dev server and Android app to connect ──
+# ── CORS — allow the React dev server, Android app, and all web origins to connect ──
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",    # Vite dev server
-        "http://localhost:3000",    # Alternative dev port
-        "http://127.0.0.1:5173",
-        "capacitor://localhost",    # Capacitor Android app
+        "https://localhost",
+        "http://localhost",
+        "capacitor://localhost",
         "ionic://localhost",
-        "*",                        # Allow all during development
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "*",
     ],
+    allow_origin_regex=r"^(https?://.*|capacitor://.*|ionic://.*)",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 # ── Register routers ──

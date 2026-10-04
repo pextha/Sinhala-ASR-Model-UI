@@ -20,30 +20,39 @@
 const RAILWAY_URL = "https://sinhala-asr-model-ui-production.up.railway.app";
 
 // BASE_URL selection:
-//   • Capacitor native Android app (capacitor://) → needs absolute URL to Railway
-//   • Local dev server (localhost) → can proxy or connect to Railway directly
-//   • Browser on Railway (https://sinhala-asr-model-ui-production.up.railway.app) → relative ""
-const isCapacitor = typeof window !== "undefined" && (window.location.protocol === "capacitor:" || window.location.protocol === "ionic:");
-const isLocalhost = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
-const BASE_URL = isCapacitor ? RAILWAY_URL : (isLocalhost ? RAILWAY_URL : "");
+//   • In production, when hosted directly on Railway, use relative "" for same-origin requests.
+//   • In ALL other environments (Capacitor Android APK, local dev server, mobile testing),
+//     connect directly to the permanent Railway cloud backend.
+const isHostedOnRailway = typeof window !== "undefined" && (
+  window.location.hostname.endsWith("railway.app") ||
+  window.location.hostname.endsWith("up.railway.app")
+);
+const BASE_URL = isHostedOnRailway ? "" : RAILWAY_URL;
 
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
 
-// Default timeout for API calls (ms)
-const DEFAULT_TIMEOUT_MS = 30_000;  // 30 seconds
-const SCAN_TIMEOUT_MS   = 300_000;  // 300 seconds — Surya OCR on CPU with large images is very slow
+// Timeouts for API calls (ms)
+const DEFAULT_TIMEOUT_MS = 30_000;   // 30 seconds
+const VOICE_TIMEOUT_MS   = 120_000;  // 120 seconds — Gemini Multimodal ASR + NLP extraction
+const SCAN_TIMEOUT_MS    = 300_000;  // 300 seconds — Surya OCR on CPU with large images is slow
 
-// Add header to bypass ngrok's free tier warning interstitial page
+// Centralized fetch with appropriate timeouts and headers
 async function apiFetch(url, options = {}) {
   const headers = new Headers(options.headers || {});
-  headers.append("ngrok-skip-browser-warning", "69420");
+  
+  // Only add ngrok header if connecting through ngrok tunnel
+  if (url.includes("ngrok")) {
+    headers.append("ngrok-skip-browser-warning", "69420");
+  }
 
-  // Pick a longer timeout for the OCR scan endpoint
-  const timeoutMs = url.includes("/api/scan/")
-    ? SCAN_TIMEOUT_MS
-    : (options.timeoutMs || DEFAULT_TIMEOUT_MS);
+  // Determine appropriate timeout
+  let timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
+  if (url.includes("/api/scan/")) {
+    timeoutMs = SCAN_TIMEOUT_MS;
+  } else if (url.includes("/api/voice/")) {
+    timeoutMs = VOICE_TIMEOUT_MS;
+  }
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -58,8 +67,12 @@ async function apiFetch(url, options = {}) {
   } catch (err) {
     if (err.name === "AbortError") {
       throw new Error(
-        `Request timed out after ${timeoutMs / 1000}s. ` +
-        `The OCR server may be overloaded or unreachable.`
+        `Request timed out after ${timeoutMs / 1000}s. Please check your internet connection.`
+      );
+    }
+    if (err.name === "TypeError" && (err.message === "Failed to fetch" || err.message?.includes("fetch"))) {
+      throw new Error(
+        `Network connection failed. Unable to reach backend. Please verify your internet connection.`
       );
     }
     throw err;
