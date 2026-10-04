@@ -1,18 +1,21 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Volume2, ShieldCheck, CheckCircle2, AlertCircle, Loader2, X, Wifi, WifiOff, Cloud, ArrowRight, RotateCcw, FileText } from 'lucide-react';
+import { 
+  Mic, Square, Volume2, ShieldCheck, CheckCircle2, AlertCircle, 
+  Loader2, X, Wifi, WifiOff, ArrowRight, FileText, Edit3, 
+  ChevronDown, ChevronUp, Database, Sparkles, Check
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { voiceApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
-import { playFieldAudio } from '../utils/audioUtils';
 
-const DEFAULT_MOCK_FIELDS = [
-  "සම්පූර්ණ නම",
-  "උපන් දිනය",
-  "ලිපිනය",
-  "රැකියාව",
-  "මාසික ආදායම",
-  "ඔබ විවාහකද?"
+const DEFAULT_FORM_FIELDS = [
+  { field_number: "1.", field_label_si: "සම්පූර්ණ නම", field_label_en: "Full Name", field_value: "", confidence: 1.0 },
+  { field_number: "2.", field_label_si: "උපන් දිනය", field_label_en: "Date of Birth", field_value: "", confidence: 1.0 },
+  { field_number: "3.", field_label_si: "ජාතික හැඳුනුම්පත් අංකය", field_label_en: "NIC Number", field_value: "", confidence: 1.0 },
+  { field_number: "4.", field_label_si: "ලිපිනය / ප්‍රදේශය", field_label_en: "Address / Region", field_value: "", confidence: 1.0 },
+  { field_number: "5.", field_label_si: "රැකියාව", field_label_en: "Occupation", field_value: "", confidence: 1.0 },
+  { field_number: "6.", field_label_si: "දුරකථන අංකය", field_label_en: "Contact Number", field_value: "", confidence: 1.0 },
 ];
 
 const VoiceEntry = () => {
@@ -24,38 +27,63 @@ const VoiceEntry = () => {
   const [noiseSuppression, setNoiseSuppression] = useState(true);
   const [error, setError] = useState(null);
   
-  // Dynamic fields from scanned form or fallback
-  const [fields, setFields] = useState(DEFAULT_MOCK_FIELDS);
-  const [selectedField, setSelectedField] = useState(DEFAULT_MOCK_FIELDS[0]);
+  // Dynamic fields list
+  const [fieldsList, setFieldsList] = useState(DEFAULT_FORM_FIELDS);
+  const [selectedFieldIndex, setSelectedFieldIndex] = useState(0);
   const [isPlayingTTS, setIsPlayingTTS] = useState(false);
   const [hasScannedForm, setHasScannedForm] = useState(false);
   const [lastFilledResult, setLastFilledResult] = useState(null);
+  const [showAllFields, setShowAllFields] = useState(false);
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
 
-  // Load fields from scanned form if available
+  // Load fields from scanned form or initialize with defaults
   useEffect(() => {
     try {
+      // Check if user came from Review page with a specific target field
+      const targetIdxStr = sessionStorage.getItem('targetVoiceFieldIndex');
+      let targetIdx = 0;
+      if (targetIdxStr !== null) {
+        targetIdx = parseInt(targetIdxStr, 10);
+        sessionStorage.removeItem('targetVoiceFieldIndex');
+      }
+
       const saved = sessionStorage.getItem('scanResult');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.field_details && parsed.field_details.length > 0) {
-          const loadedLabels = parsed.field_details.map(f => {
-            const label = f.field_label_si || f.field_label_en || `Field ${f.field_number || ''}`;
-            return (f.field_number ? `${f.field_number} ` : '') + label;
-          });
-          setFields(loadedLabels);
-          setSelectedField(loadedLabels[0]);
+          setFieldsList(parsed.field_details);
+          setSelectedFieldIndex(Math.min(targetIdx, parsed.field_details.length - 1));
           setHasScannedForm(true);
+          return;
         } else if (parsed.detected_fields && parsed.detected_fields.length > 0) {
-          setFields(parsed.detected_fields);
-          setSelectedField(parsed.detected_fields[0]);
+          const generated = parsed.detected_fields.map((f, i) => ({
+            field_number: `${i + 1}.`,
+            field_label_si: f,
+            field_label_en: f,
+            field_value: "",
+            confidence: 1.0
+          }));
+          setFieldsList(generated);
+          setSelectedFieldIndex(Math.min(targetIdx, generated.length - 1));
           setHasScannedForm(true);
+          return;
         }
       }
+
+      // If no scanned form, initialize default structured fields
+      setFieldsList(DEFAULT_FORM_FIELDS);
+      setSelectedFieldIndex(Math.min(targetIdx, DEFAULT_FORM_FIELDS.length - 1));
+      sessionStorage.setItem('scanResult', JSON.stringify({
+        success: true,
+        field_count: DEFAULT_FORM_FIELDS.length,
+        field_details: DEFAULT_FORM_FIELDS
+      }));
+
     } catch (e) {
-      console.error('Failed to load fields from scanResult in VoiceEntry:', e);
+      console.error('Failed to load fields in VoiceEntry:', e);
+      setFieldsList(DEFAULT_FORM_FIELDS);
     }
   }, []);
 
@@ -66,6 +94,41 @@ const VoiceEntry = () => {
       }
     };
   }, []);
+
+  // Update a field value and persist to sessionStorage
+  const handleUpdateFieldAt = (idx, newValue) => {
+    setFieldsList(prev => {
+      const updated = [...prev];
+      if (updated[idx]) {
+        updated[idx] = { ...updated[idx], field_value: newValue };
+      }
+      
+      try {
+        const saved = sessionStorage.getItem('scanResult');
+        let scanObj = saved ? JSON.parse(saved) : { success: true };
+        scanObj.field_details = updated;
+        scanObj.field_count = updated.length;
+        sessionStorage.setItem('scanResult', JSON.stringify(scanObj));
+      } catch (e) {
+        console.error("Failed to sync field to sessionStorage:", e);
+      }
+
+      return updated;
+    });
+  };
+
+  // Immediate edit of the current voice transcribed result
+  const handleEditLastFilledValue = (newVal) => {
+    setLastFilledResult(prev => prev ? ({ ...prev, value: newVal }) : null);
+    handleUpdateFieldAt(selectedFieldIndex, newVal);
+  };
+
+  const currentFieldObj = fieldsList[selectedFieldIndex] || fieldsList[0] || {};
+  const currentFieldDisplayLabel = [
+    currentFieldObj.field_number,
+    currentFieldObj.field_label_si || currentFieldObj.field_label_en || `Field ${selectedFieldIndex + 1}`,
+    currentFieldObj.field_label_en && currentFieldObj.field_label_si ? `(${currentFieldObj.field_label_en})` : ''
+  ].filter(Boolean).join(' ');
 
   const doRecording = async () => {
     setIsPlayingTTS(false);
@@ -135,8 +198,7 @@ const VoiceEntry = () => {
 
   const sendToBackend = async (audioBlob) => {
     try {
-      // Strip leading field numbers if present for clean extraction prompt
-      const cleanLabel = selectedField.replace(/^[\d\.\(\)\w\s]+\s*-\s*|^[\d\.\(\)]+\s*/, '') || selectedField;
+      const cleanLabel = currentFieldObj.field_label_si || currentFieldObj.field_label_en || `Field ${selectedFieldIndex + 1}`;
       const result = await voiceApi.fill(cleanLabel, audioBlob);
       
       if (result.success === false && result.message) {
@@ -150,44 +212,15 @@ const VoiceEntry = () => {
         return;
       }
       
+      // Update field in list and storage
+      handleUpdateFieldAt(selectedFieldIndex, filledValue);
+
       setLastFilledResult({
-        field: selectedField,
+        field: currentFieldDisplayLabel,
         value: filledValue,
         raw_text: result.raw_text || "",
         confidence: result.field_details?.[0]?.confidence || 0.95
       });
-
-      // Update sessionStorage('scanResult') so form state is preserved
-      const saved = sessionStorage.getItem('scanResult');
-      let updatedScan = result;
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.field_details)) {
-            const idx = parsed.field_details.findIndex(f => {
-              const label = ((f.field_number ? `${f.field_number} ` : '') + (f.field_label_si || f.field_label_en || '')).trim();
-              return label === selectedField || f.field_label_si === cleanLabel || f.field_label_en === cleanLabel;
-            });
-            if (idx >= 0) {
-              parsed.field_details[idx].field_value = filledValue;
-              parsed.field_details[idx].confidence = result.field_details?.[0]?.confidence || 0.95;
-            } else {
-              parsed.field_details.push({
-                field_number: "",
-                field_label_si: cleanLabel,
-                field_label_en: cleanLabel,
-                field_label_ta: "",
-                field_value: filledValue,
-                confidence: 0.95
-              });
-            }
-            updatedScan = parsed;
-          }
-        } catch (e) {
-          console.error("Failed to update scanResult in VoiceEntry:", e);
-        }
-      }
-      sessionStorage.setItem('scanResult', JSON.stringify(updatedScan));
 
     } catch (err) {
       setError(err.message || t('home.error_backend'));
@@ -206,19 +239,22 @@ const VoiceEntry = () => {
   };
 
   const handleNextField = () => {
-    const curIdx = fields.indexOf(selectedField);
-    if (curIdx >= 0 && curIdx < fields.length - 1) {
-      setSelectedField(fields[curIdx + 1]);
+    if (selectedFieldIndex < fieldsList.length - 1) {
+      setSelectedFieldIndex(selectedFieldIndex + 1);
+      setLastFilledResult(null);
     }
-    setLastFilledResult(null);
   };
+
+  // Form completion stats
+  const filledCount = fieldsList.filter(f => f.field_value && f.field_value.trim().length > 0).length;
+  const progressPercent = fieldsList.length > 0 ? Math.round((filledCount / fieldsList.length) * 100) : 0;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1.25rem', position: 'relative' }}
+      style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '1.25rem', position: 'relative', paddingBottom: '1.5rem' }}
     >
       {/* Background Image (Absolute) */}
       <div style={{
@@ -243,16 +279,14 @@ const VoiceEntry = () => {
           <span style={{ fontSize: '0.85rem', color: navigator.onLine ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
             {navigator.onLine ? t('status.online') : t('status.offline')}
           </span>
-          {hasScannedForm && (
-            <span style={{ 
-              marginLeft: 'auto', fontSize: '0.75rem', padding: '0.2rem 0.6rem', 
-              borderRadius: '1rem', background: 'rgba(69,162,158,0.15)', 
-              color: 'var(--primary)', border: '1px solid rgba(69,162,158,0.3)',
-              display: 'flex', alignItems: 'center', gap: '4px'
-            }}>
-              <FileText size={12} /> Scanned Form Active
-            </span>
-          )}
+          <span style={{ 
+            marginLeft: 'auto', fontSize: '0.75rem', padding: '0.25rem 0.75rem', 
+            borderRadius: '1rem', background: 'rgba(69,162,158,0.15)', 
+            color: 'var(--primary)', border: '1px solid rgba(69,162,158,0.3)',
+            display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600
+          }}>
+            <FileText size={13} /> {hasScannedForm ? 'Scanned Form' : 'Digital Form'}
+          </span>
         </div>
       </div>
 
@@ -301,7 +335,7 @@ const VoiceEntry = () => {
 
       {/* Main Recording Interface */}
       <div style={{
-        flex: 1, display: 'flex', flexDirection: 'column',
+        display: 'flex', flexDirection: 'column',
         alignItems: 'center', padding: '1.5rem', position: 'relative',
         background: 'var(--bg-glass)',
         backdropFilter: 'blur(20px)',
@@ -322,67 +356,123 @@ const VoiceEntry = () => {
           </div>
         )}
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', marginTop: '1rem' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', width: '100%', marginTop: '0.5rem' }}>
           
           {/* Field Selection Dropdown */}
-          <div style={{ width: '100%', marginBottom: '1.5rem' }}>
+          <div style={{ width: '100%', marginBottom: '1.25rem' }}>
             <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.35rem', display: 'block', fontWeight: 600 }}>
-              {hasScannedForm ? 'ෆෝරමයේ ක්ෂේත්‍රය තෝරන්න (Select Field):' : 'පරීක්ෂණ ක්ෂේත්‍රය (Test Field):'}
+              {hasScannedForm ? 'ෆෝරමයේ ක්ෂේත්‍රය තෝරන්න (Select Field):' : 'පිරවිය යුතු ක්ෂේත්‍රය (Select Field to Fill):'}
             </label>
             <select 
-              value={selectedField}
+              value={selectedFieldIndex}
               onChange={(e) => {
-                setSelectedField(e.target.value);
+                setSelectedFieldIndex(parseInt(e.target.value, 10));
                 setLastFilledResult(null);
               }}
               disabled={isRecording || isProcessing || isPlayingTTS}
               style={{
-                width: '100%', padding: '0.75rem', borderRadius: '0.5rem',
+                width: '100%', padding: '0.75rem', borderRadius: '0.6rem',
                 border: 'var(--glass-border)', background: 'var(--bg-surface)',
-                color: 'var(--on-surface)', fontSize: '0.95rem', outline: 'none'
+                color: 'var(--on-surface)', fontSize: '0.95rem', outline: 'none',
+                fontWeight: 600
               }}
             >
-              {fields.map(f => <option key={f} value={f}>{f}</option>)}
+              {fieldsList.map((f, idx) => {
+                const isFilled = Boolean(f.field_value && f.field_value.trim());
+                const label = (f.field_number ? f.field_number + " " : "") + (f.field_label_si || f.field_label_en || `Field ${idx + 1}`);
+                return (
+                  <option key={idx} value={idx}>
+                    {isFilled ? '✓ ' : '○ '} {label} {isFilled ? `(${f.field_value})` : ''}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
-          {/* Last Result Card */}
+          {/* Last Result Card (EDITABLE ON THE SPOT) */}
           {lastFilledResult && !isRecording && !isProcessing && (
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               style={{
-                width: '100%', padding: '1rem', borderRadius: '0.75rem',
-                background: 'rgba(69, 162, 158, 0.12)', border: '1px solid rgba(69, 162, 158, 0.35)',
-                marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem'
+                width: '100%', padding: '1rem', borderRadius: '1rem',
+                background: 'rgba(69, 162, 158, 0.12)', border: '1.5px solid rgba(69, 162, 158, 0.4)',
+                marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.65rem',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--success)', fontWeight: 600, fontSize: '0.85rem' }}>
-                <CheckCircle2 size={16} /> පිළිතුර සාර්ථකව උපුටා ගන්නා ලදී (Answer Filled)
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--success)', fontWeight: 600, fontSize: '0.85rem' }}>
+                  <CheckCircle2 size={16} /> හඬින් පිළිතුර උපුටා ගන්නා ලදී (Answer Detected)
+                </div>
+                <span style={{ fontSize: '0.7rem', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(69,162,158,0.15)', padding: '2px 8px', borderRadius: '10px', fontWeight: 600 }}>
+                  <Edit3 size={11} /> සංස්කරණය කළ හැක
+                </span>
               </div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--primary)' }}>
-                {lastFilledResult.value || "(හිස් අගයකි)"}
+
+              {/* Directly Editable Input */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+                  {lastFilledResult.field}
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    value={lastFilledResult.value}
+                    onChange={(e) => handleEditLastFilledValue(e.target.value)}
+                    placeholder="පිළිතුර මෙහි සංස්කරණය කරන්න..."
+                    style={{
+                      width: '100%',
+                      padding: '0.75rem 2.5rem 0.75rem 0.85rem',
+                      fontSize: '1.05rem',
+                      fontWeight: 600,
+                      color: 'var(--on-surface)',
+                      background: 'var(--bg-surface)',
+                      border: '1.5px solid var(--primary)',
+                      borderRadius: '0.6rem',
+                      outline: 'none',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+                    }}
+                  />
+                  {lastFilledResult.value && (
+                    <button
+                      type="button"
+                      onClick={() => handleEditLastFilledValue('')}
+                      style={{
+                        position: 'absolute', right: '0.6rem', top: '50%', transform: 'translateY(-50%)',
+                        background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}
+                      title="Clear"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
               </div>
+
               {lastFilledResult.raw_text && (
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  කථන පෙළ: "{lastFilledResult.raw_text}"
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontStyle: 'italic', background: 'rgba(0,0,0,0.05)', padding: '4px 8px', borderRadius: '6px' }}>
+                  කථන පෙළ (Raw Speech): "{lastFilledResult.raw_text}"
                 </div>
               )}
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+
+              {/* Action buttons */}
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
                 <button
                   onClick={handleNextField}
-                  disabled={fields.indexOf(selectedField) >= fields.length - 1}
+                  disabled={selectedFieldIndex >= fieldsList.length - 1}
                   className="btn-primary"
-                  style={{ flex: 1, padding: '0.5rem 0.75rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+                  style={{ flex: 1, padding: '0.6rem 0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                 >
-                  ඊළඟ ක්ෂේත්‍රය (Next) <ArrowRight size={14} />
+                  {t('voice.next_field') || "ඊළඟ ක්ෂේත්‍රය"} <ArrowRight size={14} />
                 </button>
                 <button
-                  onClick={() => navigate('/scan')}
+                  onClick={() => navigate('/review')}
                   className="btn-secondary"
-                  style={{ flex: 1, padding: '0.5rem 0.75rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+                  style={{ flex: 1, padding: '0.6rem 0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                 >
-                  ෆෝරමය බලන්න (Review)
+                  <FileText size={14} /> {t('voice.review_form') || "පෝරමය සමාලෝචනය"}
                 </button>
               </div>
             </motion.div>
@@ -422,11 +512,11 @@ const VoiceEntry = () => {
                 </button>
               </div>
 
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>
+              <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--on-surface)', margin: '0 0 0.25rem 0', textAlign: 'center' }}>
                 {isRecording ? t('voice.recording') : t('voice.tap_start')}
               </h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 2rem 0' }}>
-                {isRecording ? 'Speak your answer now in Sinhala' : 'Tap mic and speak your answer clearly'}
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 1.5rem 0', textAlign: 'center' }}>
+                {isRecording ? 'Speak your answer clearly in Sinhala...' : `Tap mic to speak for "${currentFieldObj.field_label_si || currentFieldObj.field_label_en || ''}"`}
               </p>
 
               {/* Soundwave graphic */}
@@ -448,24 +538,167 @@ const VoiceEntry = () => {
         </div>
       </div>
 
-      {/* Info Box */}
+      {/* Form Progress & All Fields Summary Accordion */}
       <div style={{
         background: 'var(--bg-glass)',
         border: 'var(--glass-border)',
         borderRadius: '1.25rem',
         padding: '1.25rem',
         display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem',
+        boxShadow: 'var(--shadow-sm)'
+      }}>
+        {/* Accordion Header */}
+        <div 
+          onClick={() => setShowAllFields(!showAllFields)}
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{
+              width: '2.25rem', height: '2.25rem', borderRadius: '50%', background: 'rgba(69,162,158,0.15)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)'
+            }}>
+              <FileText size={18} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--on-surface)' }}>
+                {t('voice.all_fields') || "ෆෝරමයේ සියලුම ක්ෂේත්‍ර"}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {filledCount} / {fieldsList.length} ක්ෂේත්‍ර සම්පූර්ණයි ({progressPercent}%)
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{
+              fontSize: '0.75rem', fontWeight: 700, padding: '3px 10px', borderRadius: '12px',
+              background: progressPercent === 100 ? 'rgba(46,125,50,0.15)' : 'rgba(30,58,138,0.12)',
+              color: progressPercent === 100 ? 'var(--success)' : 'var(--primary)'
+            }}>
+              {progressPercent}%
+            </span>
+            {showAllFields ? <ChevronUp size={20} color="var(--text-muted)" /> : <ChevronDown size={20} color="var(--text-muted)" />}
+          </div>
+        </div>
+
+        {/* Progress bar line */}
+        <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+          <div style={{ width: `${progressPercent}%`, height: '100%', background: progressPercent === 100 ? 'var(--success)' : 'var(--primary)', transition: 'width 0.3s ease' }} />
+        </div>
+
+        {/* Expandable Fields List with Inline Editing */}
+        {showAllFields && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.5rem', maxHeight: '280px', overflowY: 'auto', paddingRight: '4px' }}>
+            {fieldsList.map((f, idx) => {
+              const isSelected = idx === selectedFieldIndex;
+              const isFilled = Boolean(f.field_value && f.field_value.trim());
+              const label = (f.field_number ? f.field_number + " " : "") + (f.field_label_si || f.field_label_en || `Field ${idx+1}`);
+
+              return (
+                <div 
+                  key={idx}
+                  style={{
+                    padding: '0.65rem 0.75rem',
+                    borderRadius: '0.75rem',
+                    background: isSelected ? 'rgba(69, 162, 158, 0.14)' : 'var(--bg-surface)',
+                    border: isSelected ? '1.5px solid var(--primary)' : '1px solid rgba(255,255,255,0.08)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: isSelected ? 'var(--primary)' : 'var(--on-surface)' }}>
+                      {label}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {isFilled ? (
+                        <span style={{ fontSize: '0.7rem', color: 'var(--success)', display: 'flex', alignItems: 'center', gap: '2px', fontWeight: 600 }}>
+                          <Check size={12} strokeWidth={3} /> පිරවූ
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>හිස්</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedFieldIndex(idx);
+                          setLastFilledResult(null);
+                        }}
+                        title="Select for recording"
+                        style={{
+                          background: isSelected ? 'var(--primary)' : 'transparent',
+                          color: isSelected ? 'var(--on-primary)' : 'var(--primary)',
+                          border: '1px solid var(--primary)',
+                          borderRadius: '50%',
+                          width: '26px', height: '26px',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Mic size={13} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Inline editable value input */}
+                  <input
+                    type="text"
+                    value={f.field_value || ''}
+                    onChange={(e) => handleUpdateFieldAt(idx, e.target.value)}
+                    placeholder="අගය මෙහි සටහන් කරන්න (Edit value)..."
+                    style={{
+                      width: '100%',
+                      padding: '0.45rem 0.6rem',
+                      fontSize: '0.85rem',
+                      color: 'var(--on-surface)',
+                      background: 'rgba(0,0,0,0.12)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '0.4rem',
+                      outline: 'none',
+                      fontWeight: 500
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Big Review & Upload Button */}
+        <button
+          onClick={() => navigate('/review')}
+          className="btn-primary"
+          style={{
+            width: '100%', padding: '0.85rem 1rem', borderRadius: 'var(--radius-pill)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            fontSize: '0.95rem', marginTop: '0.25rem', fontWeight: 700
+          }}
+        >
+          <Database size={18} /> ඩිජිටල් ෆෝරමය පරීක්ෂා කර සුරකින්න (Review & Upload)
+        </button>
+      </div>
+
+      {/* Info Box */}
+      <div style={{
+        background: 'var(--bg-glass)',
+        border: 'var(--glass-border)',
+        borderRadius: '1.25rem',
+        padding: '1rem',
+        display: 'flex',
         alignItems: 'center',
-        gap: '1.25rem',
-        marginBottom: '2rem'
+        gap: '1rem',
+        marginBottom: '0.5rem'
       }}>
         <div style={{
-          width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--primary)',
+          width: '2.25rem', height: '2.25rem', borderRadius: '50%', background: 'var(--primary)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0
         }}>
-          <span style={{ fontWeight: 'bold', fontSize: '1.2rem', fontStyle: 'italic' }}>i</span>
+          <span style={{ fontWeight: 'bold', fontSize: '1.1rem', fontStyle: 'italic' }}>i</span>
         </div>
-        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--primary)', lineHeight: '1.5', fontWeight: 500 }}>
+        <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--primary)', lineHeight: '1.5', fontWeight: 500 }}>
           {t('voice.instruction')}
         </p>
       </div>

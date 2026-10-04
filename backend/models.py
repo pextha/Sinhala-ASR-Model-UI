@@ -12,6 +12,7 @@ class RecordCreate(BaseModel):
     occupation: Optional[str] = None
     status: str = "pending"
     source: str = "voice"
+    form_data_json: Optional[str] = None
 
 
 class RecordUpdate(BaseModel):
@@ -22,18 +23,20 @@ class RecordUpdate(BaseModel):
     work_location: Optional[str] = None
     occupation: Optional[str] = None
     status: Optional[str] = None
+    form_data_json: Optional[str] = None
 
 
 class RecordResponse(BaseModel):
     id: int
     name: str
     region: str
-    raw_transcript: Optional[str]
-    current_residence: Optional[str]
-    work_location: Optional[str]
-    occupation: Optional[str]
+    raw_transcript: Optional[str] = None
+    current_residence: Optional[str] = None
+    work_location: Optional[str] = None
+    occupation: Optional[str] = None
     status: str
     source: str
+    form_data_json: Optional[str] = None
     created_at: str
 
 

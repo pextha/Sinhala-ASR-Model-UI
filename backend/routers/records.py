@@ -60,8 +60,8 @@ def create_record(record: RecordCreate):
     conn = get_connection()
     cursor = conn.execute(
         """INSERT INTO records
-           (name, region, raw_transcript, current_residence, work_location, occupation, status, source)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+           (name, region, raw_transcript, current_residence, work_location, occupation, status, source, form_data_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             record.name,
             record.region,
@@ -71,6 +71,7 @@ def create_record(record: RecordCreate):
             record.occupation,
             record.status,
             record.source,
+            record.form_data_json,
         ),
     )
     conn.commit()

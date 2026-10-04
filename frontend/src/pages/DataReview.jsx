@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Save, AlertCircle, Loader2, Database, Trash2, FileText, Mic, AudioLines } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Database, Save, AlertCircle, Loader2, Trash2, FileText, 
+  Mic, AudioLines, CheckCircle2, ChevronDown, ChevronUp, 
+  ArrowLeft, ArrowRight, PlusCircle, Check, X, Edit3, CloudCheck
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { recordsApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -8,245 +12,619 @@ import { useLanguage } from '../contexts/LanguageContext';
 const DataReview = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   
-  const [rawText, setRawText] = useState('');
-  const [formalizedData, setFormalizedData] = useState(null);
+  // Active digital form fields (if currently reviewing an unsubmitted form)
+  const [activeFormFields, setActiveFormFields] = useState([]);
+  
+  // Saved records list from Railway SQLite backend
   const [records, setRecords] = useState([]);
   const [loadingRecords, setLoadingRecords] = useState(false);
-  
-  useEffect(() => {
-    const storedVoice = sessionStorage.getItem('voiceResult');
-    const storedScan = sessionStorage.getItem('scanResult');
-    
-    if (storedVoice) {
-      const parsed = JSON.parse(storedVoice);
-      setRawText(parsed.transcription || '');
-      setFormalizedData(parsed.translation_json || null);
-    } else if (storedScan) {
-      const parsed = JSON.parse(storedScan);
-      setRawText(parsed.raw_text || '');
-      setFormalizedData(null);
-    } else {
-      // Fetch saved records
-      setLoadingRecords(true);
-      recordsApi.getAll()
-        .then(data => setRecords(data || []))
-        .catch(err => console.error(err))
-        .finally(() => setLoadingRecords(false));
+  const [expandedRecordId, setExpandedRecordId] = useState(null);
+
+  const loadRecords = async () => {
+    setLoadingRecords(true);
+    try {
+      const data = await recordsApi.getAll();
+      setRecords(data || []);
+    } catch (err) {
+      console.error("Failed to load records from backend:", err);
+    } finally {
+      setLoadingRecords(false);
     }
+  };
+
+  useEffect(() => {
+    // Check if there is an active form being filled
+    const storedScan = sessionStorage.getItem('scanResult');
+    if (storedScan) {
+      try {
+        const parsed = JSON.parse(storedScan);
+        if (parsed.field_details && parsed.field_details.length > 0) {
+          setActiveFormFields(parsed.field_details);
+          return;
+        }
+      } catch (e) {
+        console.error("Error parsing scanResult in DataReview:", e);
+      }
+    }
+
+    // Otherwise load saved records
+    loadRecords();
   }, []);
 
-  const handleSave = async () => {
+  // Update a field value during review
+  const handleFieldChange = (index, value) => {
+    setActiveFormFields(prev => {
+      const updated = [...prev];
+      if (updated[index]) {
+        updated[index] = { ...updated[index], field_value: value };
+      }
+
+      // Sync back to sessionStorage
+      const storedScan = sessionStorage.getItem('scanResult');
+      if (storedScan) {
+        try {
+          const parsed = JSON.parse(storedScan);
+          parsed.field_details = updated;
+          sessionStorage.setItem('scanResult', JSON.stringify(parsed));
+        } catch (e) {
+          console.error("Failed to update sessionStorage:", e);
+        }
+      }
+      return updated;
+    });
+  };
+
+  // Jump to voice recording for this specific field
+  const handleQuickVoice = (index) => {
+    sessionStorage.setItem('targetVoiceFieldIndex', index.toString());
+    navigate('/voice');
+  };
+
+  // Clear single field
+  const handleClearField = (index) => {
+    handleFieldChange(index, "");
+  };
+
+  // Upload full form to database
+  const handleUploadToDatabase = async () => {
+    if (!activeFormFields || activeFormFields.length === 0) return;
+
     setSaving(true);
     setError(null);
-    
+
     try {
+      let extractedName = "Unknown";
+      let extractedRegion = "Unknown";
+      let extractedOccupation = "Unspecified";
+
+      for (const f of activeFormFields) {
+        const lbl = ((f.field_label_si || "") + " " + (f.field_label_en || "")).toLowerCase();
+        const val = (f.field_value || "").trim();
+        if (!val) continue;
+
+        if ((lbl.includes("නම") || lbl.includes("name")) && extractedName === "Unknown") {
+          extractedName = val;
+        } else if ((lbl.includes("ලිපිනය") || lbl.includes("ප්‍රදේශය") || lbl.includes("දිස්ත්‍රික්කය") || lbl.includes("address") || lbl.includes("region") || lbl.includes("division")) && extractedRegion === "Unknown") {
+          extractedRegion = val;
+        } else if ((lbl.includes("රැකියාව") || lbl.includes("occupation") || lbl.includes("job")) && extractedOccupation === "Unspecified") {
+          extractedOccupation = val;
+        }
+      }
+
+      if (extractedName === "Unknown") {
+        const firstFilled = activeFormFields.find(f => f.field_value && f.field_value.trim().length > 0);
+        if (firstFilled) {
+          extractedName = firstFilled.field_value.trim();
+        }
+      }
+
+      const rawTranscript = activeFormFields
+        .filter(f => f.field_value && f.field_value.trim())
+        .map(f => `${f.field_number || ''} ${f.field_label_si || f.field_label_en}: ${f.field_value}`)
+        .join(' | ');
+
       const payload = {
-        name: formalizedData?.Name || 'Unknown Entity',
-        region: formalizedData?.["DS Division"] || formalizedData?.District || 'Unspecified',
-        address: formalizedData?.Address || '',
-        id_number: formalizedData?.["ID Number"] || formalizedData?.NIC || '',
-        contact: formalizedData?.["Phone Number"] || formalizedData?.["Contact Number"] || '',
-        raw_text: rawText,
-        source: sessionStorage.getItem('voiceResult') ? 'voice' : 'scan'
+        name: extractedName,
+        region: extractedRegion,
+        occupation: extractedOccupation,
+        raw_transcript: rawTranscript || null,
+        status: "synced",
+        source: "voice_form",
+        form_data_json: JSON.stringify(activeFormFields)
       };
-      
+
       await recordsApi.create(payload);
-      
+
       setSuccess(true);
-      sessionStorage.removeItem('voiceResult');
       sessionStorage.removeItem('scanResult');
+      setActiveFormFields([]);
       
-      setTimeout(() => {
-        navigate('/');
-      }, 1500);
-      
+      // Load updated records
+      await loadRecords();
+
     } catch (err) {
-      setError(t('home.error_backend'));
+      console.error("Upload error:", err);
+      setError(err.message || t('home.error_backend'));
+    } finally {
       setSaving(false);
     }
   };
 
-  const handleClear = () => {
-    sessionStorage.removeItem('voiceResult');
-    sessionStorage.removeItem('scanResult');
-    setRawText('');
-    setFormalizedData(null);
+  const handleDiscardForm = () => {
+    if (window.confirm("ඔබට මෙම පෝරමය ඉවත් කර පෙර වාර්තා වෙත යාමට අවශ්‍යද? (Discard this form?)")) {
+      sessionStorage.removeItem('scanResult');
+      setActiveFormFields([]);
+      loadRecords();
+    }
   };
 
-  const isReviewing = !!rawText || !!formalizedData;
+  const handleDeleteRecord = async (id) => {
+    if (!window.confirm("මෙම වාර්තාව දත්ත ගබඩාවෙන් මකා දැමීමට ඔබට විශ්වාසද? (Delete this record?)")) return;
+
+    try {
+      await recordsApi.delete(id);
+      setRecords(prev => prev.filter(r => r.id !== id));
+    } catch (err) {
+      alert("මකා දැමීම අසාර්ථක විය: " + err.message);
+    }
+  };
+
+  const isReviewingForm = activeFormFields.length > 0;
+  const filledCount = activeFormFields.filter(f => f.field_value && f.field_value.trim().length > 0).length;
+  const progressPercent = activeFormFields.length > 0 ? Math.round((filledCount / activeFormFields.length) * 100) : 0;
 
   // ----------------------------------------------------------------------
-  // Saved Records View (Empty State & List)
+  // SCENARIO 1: DIGITAL FORM REVIEW & EDIT (ACTIVE FORM)
   // ----------------------------------------------------------------------
-  if (!isReviewing) {
+  if (isReviewingForm) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingBottom: '2rem' }}
+        exit={{ opacity: 0, y: -15 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', height: '100%', paddingBottom: '2.5rem' }}
       >
-        {/* Page Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0 0.5rem', marginBottom: '1.5rem' }}>
-          <div style={{
-            width: '3.5rem', height: '3.5rem', borderRadius: '1rem',
-            background: 'color-mix(in srgb, var(--primary) 12%, transparent)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)',
-            boxShadow: 'var(--shadow-sm)', flexShrink: 0
-          }}>
-            <FileText size={32} strokeWidth={2.5} />
-          </div>
+        {/* Top Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0 0.25rem' }}>
           <div>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.25rem 0' }}>
-              {t('nav.review')}
+            <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
+              {t('review.digital_form') || "ඩිජිටල් පෝරම සමාලෝචනය"}
             </h2>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>
-              View and manage your previously saved voice-to-text records.
+            <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-muted)' }}>
+              {t('review.digital_form_desc') || "හඬින් පිරවූ දත්ත පරීක්ෂා කර සංස්කරණය කරන්න"}
             </p>
+          </div>
+
+          <button
+            onClick={handleDiscardForm}
+            style={{
+              background: 'transparent', border: 'none', color: 'var(--danger)',
+              fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px',
+              padding: '0.4rem 0.6rem', cursor: 'pointer'
+            }}
+          >
+            <Trash2 size={16} /> {t('review.discard') || "ඉවත් කරන්න"}
+          </button>
+        </div>
+
+        {/* Completion Progress Banner */}
+        <div style={{
+          background: 'var(--bg-glass)',
+          border: 'var(--glass-border)',
+          borderRadius: '1rem',
+          padding: '1rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.5rem',
+          boxShadow: 'var(--shadow-sm)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--on-surface)' }}>
+              {t('review.fields_completed') || "සම්පූර්ණ කළ ක්ෂේත්‍ර"}: {filledCount} / {activeFormFields.length}
+            </span>
+            <span style={{
+              fontSize: '0.75rem', fontWeight: 700, padding: '3px 10px', borderRadius: '12px',
+              background: progressPercent === 100 ? 'rgba(46,125,50,0.18)' : 'rgba(30,58,138,0.12)',
+              color: progressPercent === 100 ? 'var(--success)' : 'var(--primary)'
+            }}>
+              {progressPercent}%
+            </span>
+          </div>
+          <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ width: `${progressPercent}%`, height: '100%', background: progressPercent === 100 ? 'var(--success)' : 'var(--primary)', transition: 'width 0.3s ease' }} />
           </div>
         </div>
 
-        {/* Empty State Card */}
-        {loadingRecords ? (
-          <div className="glass-panel" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <Loader2 size={40} className="animate-spin" color="var(--primary)" />
-          </div>
-        ) : records.length === 0 ? (
-          <div style={{
-            flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--bg-glass)', backdropFilter: 'blur(20px)',
-            border: 'var(--glass-border)', borderRadius: '1.5rem',
-            boxShadow: 'var(--shadow-md)', padding: '2rem', textAlign: 'center'
+        {/* Error notification */}
+        {error && (
+          <div className="glass-panel" style={{
+            padding: '0.75rem 1rem', border: '1px solid var(--danger)',
+            background: 'color-mix(in srgb, var(--error) 10%, transparent)',
+            display: 'flex', alignItems: 'center', gap: '0.5rem',
+            color: 'var(--danger)', fontSize: '0.875rem'
           }}>
-            {/* Custom Illustration */}
-            <div style={{ position: 'relative', width: '160px', height: '160px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <div style={{ position: 'absolute', width: '120px', height: '120px', borderRadius: '50%', background: 'color-mix(in srgb, var(--primary) 12%, transparent)' }}></div>
-              <div style={{ position: 'relative', zIndex: 2, top: '-10px', color: 'var(--primary)' }}>
-                <svg width="90" height="90" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M22 19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19V6C2 4.89543 2.89543 4 4 4H9.5L12 7H20C21.1046 7 22 7.89543 22 9V19Z" fill="currentColor"/>
-                  <path d="M12 9H18V10.5H12V9ZM12 12.5H18V14H12V12.5ZM12 16H15.5V17.5H12V16Z" fill="var(--bg-surface)" opacity="0.8"/>
-                </svg>
-              </div>
-              <div style={{ 
-                position: 'absolute', bottom: '15px', right: '15px', zIndex: 3,
-                width: '50px', height: '50px', borderRadius: '50%', background: 'var(--primary)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: 'var(--shadow-glow)', border: '4px solid var(--bg-surface)'
-              }}>
-                <AudioLines size={24} color="var(--on-primary)" strokeWidth={2.5} />
-              </div>
-              {/* Sparkles */}
-              <div style={{ position: 'absolute', top: '20px', right: '30px', color: 'var(--primary)' }}>✦</div>
-              <div style={{ position: 'absolute', left: '20px', top: '50px', color: 'var(--primary)', opacity: 0.6 }}>✦</div>
-            </div>
-
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.5rem 0' }}>
-              {t('home.no_records_title')}
-            </h3>
-            <p style={{ margin: '0 0 2rem 0', fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '240px' }}>
-              Your converted files will appear here after you save them.
-            </p>
-
-            <button 
-              onClick={() => navigate('/voice')}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '0.5rem',
-                padding: '0.75rem 2rem', background: 'var(--bg-surface)',
-                border: '1.5px solid var(--primary)', borderRadius: '2rem',
-                color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem',
-                boxShadow: 'var(--shadow-sm)'
-              }}
-            >
-              <Mic size={18} strokeWidth={2.5} /> Start a New Scan
+            <AlertCircle size={16} style={{ flexShrink: 0 }} />
+            <span style={{ flex: 1 }}>{error}</span>
+            <button onClick={() => setError(null)} style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer' }}>
+              <X size={16} />
             </button>
           </div>
-        ) : (
-          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {records.map(r => (
-              <div key={r.id} className="glass-panel" style={{ padding: '1rem' }}>
-                <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--primary)' }}>{r.name || 'Unknown Entity'}</h4>
-                <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>{r.created_at}</p>
-              </div>
-            ))}
-          </div>
         )}
+
+        {/* Form Fields List (All Editable) */}
+        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingRight: '2px' }}>
+          {activeFormFields.map((field, idx) => {
+            const isFilled = Boolean(field.field_value && field.field_value.trim().length > 0);
+            const labelText = (field.field_number ? field.field_number + " " : "") + (field.field_label_si || field.field_label_en || `Field ${idx + 1}`);
+            const secondaryText = field.field_label_en && field.field_label_si ? field.field_label_en : '';
+
+            return (
+              <div 
+                key={idx}
+                style={{
+                  background: 'var(--bg-glass)',
+                  border: isFilled ? '1px solid rgba(69, 162, 158, 0.35)' : 'var(--glass-border)',
+                  borderRadius: '1rem',
+                  padding: '1rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
+              >
+                {/* Field Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--on-surface)' }}>
+                      {labelText}
+                    </span>
+                    {secondaryText && (
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '6px' }}>
+                        ({secondaryText})
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {isFilled ? (
+                      <span style={{
+                        fontSize: '0.7rem', fontWeight: 600, padding: '2px 8px', borderRadius: '10px',
+                        background: 'rgba(46,125,50,0.15)', color: 'var(--success)',
+                        display: 'flex', alignItems: 'center', gap: '3px'
+                      }}>
+                        <Check size={12} strokeWidth={3} /> පිරවූ
+                      </span>
+                    ) : (
+                      <span style={{
+                        fontSize: '0.7rem', fontWeight: 500, padding: '2px 8px', borderRadius: '10px',
+                        background: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)'
+                      }}>
+                        හිස්
+                      </span>
+                    )}
+
+                    {/* Quick Voice Record Trigger for this field */}
+                    <button
+                      type="button"
+                      onClick={() => handleQuickVoice(idx)}
+                      title="හඬින් කියන්න (Voice Fill)"
+                      style={{
+                        background: 'rgba(30, 58, 138, 0.15)',
+                        border: '1px solid var(--primary)',
+                        color: 'var(--primary)',
+                        borderRadius: '50%',
+                        width: '28px', height: '28px',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <Mic size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Editable Value Box */}
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    value={field.field_value || ''}
+                    onChange={(e) => handleFieldChange(idx, e.target.value)}
+                    placeholder="අගය මෙහි සටහන් කරන්න හෝ හඬින් කියන්න..."
+                    style={{
+                      width: '100%',
+                      padding: '0.7rem 2.5rem 0.7rem 0.85rem',
+                      fontSize: '0.95rem',
+                      fontWeight: 600,
+                      color: 'var(--on-surface)',
+                      background: 'var(--bg-surface)',
+                      border: isFilled ? '1.5px solid var(--primary)' : '1px solid rgba(255,255,255,0.15)',
+                      borderRadius: '0.6rem',
+                      outline: 'none',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
+                    }}
+                  />
+                  {field.field_value && (
+                    <button
+                      type="button"
+                      onClick={() => handleClearField(idx)}
+                      style={{
+                        position: 'absolute', right: '0.6rem', top: '50%', transform: 'translateY(-50%)',
+                        background: 'transparent', border: 'none', color: 'var(--text-muted)',
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}
+                      title="Clear field"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Action Controls */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: 'auto' }}>
+          <button 
+            className="btn-primary" 
+            style={{
+              width: '100%', padding: '0.95rem', borderRadius: 'var(--radius-pill)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              fontSize: '1rem', fontWeight: 700
+            }} 
+            onClick={handleUploadToDatabase}
+            disabled={saving}
+          >
+            {saving ? (
+              <>
+                <Loader2 size={20} className="animate-spin" /> {t('review.uploading') || "දත්ත ගබඩාවට යවමින්..."}
+              </>
+            ) : (
+              <>
+                <Database size={20} /> {t('review.upload_db') || "දත්ත ගබඩාවට ඇතුළත් කරන්න (Upload to Database)"}
+              </>
+            )}
+          </button>
+
+          <button 
+            className="btn-secondary" 
+            style={{
+              width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-pill)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              fontSize: '0.9rem'
+            }} 
+            onClick={() => navigate('/voice')}
+          >
+            <Mic size={16} /> නැවත හඬ ආදානයට (Back to Voice Entry)
+          </button>
+        </div>
       </motion.div>
     );
   }
 
   // ----------------------------------------------------------------------
-  // Data Review View (Before Saving)
+  // SCENARIO 2: SAVED RECORDS DATABASE VIEW
   // ----------------------------------------------------------------------
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%', paddingBottom: '1rem' }}
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -15 }}
+      style={{ display: 'flex', flexDirection: 'column', height: '100%', paddingBottom: '2.5rem', gap: '1.25rem' }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Database size={20} color="var(--primary)" /> {t('review.title')}
-        </h3>
-        {(rawText || formalizedData) && (
-          <button onClick={handleClear} style={{ color: 'var(--danger)', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.8rem', background: 'none', border: 'none' }}>
-            <Trash2 size={16} /> Clear
-          </button>
-        )}
-      </div>
-
-      {error && (
-        <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--danger)', color: 'var(--danger)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <AlertCircle size={16} /> {error}
+      {/* Page Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 0.25rem' }}>
+        <div>
+          <h2 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.25rem 0', letterSpacing: '-0.5px' }}>
+            {t('review.all_saved') || "සුරකින ලද වාර්තා"}
+          </h2>
+          <p style={{ margin: 0, fontSize: '0.825rem', color: 'var(--text-muted)' }}>
+            {t('review.all_saved_desc') || "පෙර සුරකින ලද සියලුම පෝරම සහ වාර්තා බලන්න"}
+          </p>
         </div>
-      )}
-      
-      {success && (
-        <div className="glass-panel" style={{ padding: '0.75rem', border: '1px solid var(--success)', color: 'var(--success)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Database size={16} /> Saved securely to local database.
-        </div>
-      )}
 
-      {/* Raw vs Formalized Visual */}
-      <div className="glass-panel" style={{ padding: '1.5rem', textAlign: 'center', flex: 1, overflowY: 'auto' }}>
-        <h4 style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1rem' }}>{t('review.raw')}</h4>
-        <p style={{ fontStyle: 'italic', marginBottom: '1.5rem', fontFamily: 'var(--font-heading)', color: 'var(--text-main)' }}>
-          "{rawText || t('review.no_raw')}"
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
-          <div style={{ width: '2px', height: '30px', background: 'linear-gradient(to bottom, var(--text-muted), var(--primary))' }} />
-        </div>
-        <h4 style={{ color: 'var(--primary)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1rem' }}>{t('review.formalized')}</h4>
-        
-        {formalizedData ? (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.75rem', textAlign: 'left' }}>
-            {Object.entries(formalizedData).map(([key, value]) => (
-              <div key={key} style={{ background: 'var(--bg-glass)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: 'var(--glass-border)' }}>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{key}</div>
-                <div style={{ fontSize: '0.95rem', fontWeight: 500 }}>{value?.toString() || '—'}</div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{t('review.no_formalized')}</p>
-        )}
-      </div>
-
-      <div style={{ marginTop: 'auto' }}>
-        <button 
-          className="btn-primary" 
-          style={{ width: '100%', padding: '1rem', borderRadius: '2rem' }} 
-          onClick={handleSave}
-          disabled={saving || (!rawText && !formalizedData) || success}
+        <button
+          onClick={() => navigate('/voice')}
+          style={{
+            background: 'var(--primary)', color: 'var(--on-primary)',
+            border: 'none', borderRadius: 'var(--radius-pill)',
+            padding: '0.5rem 1rem', fontSize: '0.8rem', fontWeight: 600,
+            display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer',
+            boxShadow: 'var(--shadow-sm)'
+          }}
         >
-          {saving ? <><Loader2 size={20} className="animate-spin" /> {t('review.saving')}</> : <><Save size={20} /> {t('review.save')}</>}
+          <PlusCircle size={15} /> නව පෝරමයක්
         </button>
       </div>
+
+      {/* Success alert if just saved */}
+      {success && (
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="glass-panel" 
+          style={{
+            padding: '0.85rem 1rem', border: '1px solid var(--success)',
+            background: 'color-mix(in srgb, var(--success) 12%, transparent)',
+            color: 'var(--success)', fontSize: '0.9rem', fontWeight: 600,
+            display: 'flex', alignItems: 'center', gap: '0.6rem'
+          }}
+        >
+          <CheckCircle2 size={18} /> {t('review.upload_success') || "පෝරමය සාර්ථකව දත්ත ගබඩාවට ඇතුළත් කරන ලදී!"}
+        </motion.div>
+      )}
+
+      {/* Database Content */}
+      {loadingRecords ? (
+        <div className="glass-panel" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <Loader2 size={40} className="animate-spin" color="var(--primary)" />
+        </div>
+      ) : records.length === 0 ? (
+        /* Empty State */
+        <div style={{
+          flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          background: 'var(--bg-glass)', backdropFilter: 'blur(20px)',
+          border: 'var(--glass-border)', borderRadius: '1.5rem',
+          boxShadow: 'var(--shadow-md)', padding: '2rem', textAlign: 'center'
+        }}>
+          <div style={{ position: 'relative', width: '140px', height: '140px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <div style={{ position: 'absolute', width: '110px', height: '110px', borderRadius: '50%', background: 'color-mix(in srgb, var(--primary) 12%, transparent)' }}></div>
+            <Database size={64} color="var(--primary)" strokeWidth={1.5} />
+          </div>
+
+          <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--on-surface)', margin: '0 0 0.5rem 0' }}>
+            {t('home.no_records_title')}
+          </h3>
+          <p style={{ margin: '0 0 2rem 0', fontSize: '0.85rem', color: 'var(--text-muted)', maxWidth: '260px' }}>
+            {t('home.no_records_desc')}
+          </p>
+
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <button 
+              onClick={() => navigate('/scan')}
+              className="btn-secondary"
+              style={{ padding: '0.65rem 1.25rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+            >
+              <FileText size={16} /> Scan Form
+            </button>
+            <button 
+              onClick={() => navigate('/voice')}
+              className="btn-primary"
+              style={{ padding: '0.65rem 1.25rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Mic size={16} /> Voice Fill
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Records List */
+        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingRight: '2px' }}>
+          {records.map((r) => {
+            const isExpanded = expandedRecordId === r.id;
+            let parsedFields = null;
+            if (r.form_data_json) {
+              try {
+                parsedFields = JSON.parse(r.form_data_json);
+              } catch (e) {}
+            }
+
+            return (
+              <motion.div
+                key={r.id}
+                layout
+                style={{
+                  background: 'var(--bg-glass)',
+                  border: 'var(--glass-border)',
+                  borderRadius: '1rem',
+                  padding: '1rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  boxShadow: 'var(--shadow-sm)'
+                }}
+              >
+                {/* Record Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <h4 style={{ margin: '0 0 0.2rem 0', fontSize: '1.05rem', fontWeight: 700, color: 'var(--on-surface)' }}>
+                      {r.name || 'Unknown Entity'}
+                    </h4>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>{r.region || 'Unspecified Region'}</span>
+                      {r.occupation && <span>• {r.occupation}</span>}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{
+                      fontSize: '0.7rem', fontWeight: 700, padding: '2px 8px', borderRadius: '10px',
+                      background: 'rgba(46,125,50,0.15)', color: 'var(--success)', letterSpacing: '0.5px'
+                    }}>
+                      SYNCED
+                    </span>
+                    <button
+                      onClick={() => handleDeleteRecord(r.id)}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--danger)', opacity: 0.7, cursor: 'pointer', padding: '4px' }}
+                      title="Delete record"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Timestamp */}
+                <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>
+                  {r.created_at ? new Date(r.created_at).toLocaleString() : ''}
+                </div>
+
+                {/* View Full Form Toggle */}
+                {parsedFields && Array.isArray(parsedFields) && parsedFields.length > 0 && (
+                  <div style={{ marginTop: '0.25rem' }}>
+                    <button
+                      onClick={() => setExpandedRecordId(isExpanded ? null : r.id)}
+                      style={{
+                        background: 'transparent', border: 'none', color: 'var(--primary)',
+                        fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center',
+                        gap: '4px', cursor: 'pointer', padding: 0
+                      }}
+                    >
+                      {isExpanded ? (
+                        <>
+                          <ChevronUp size={16} /> {t('review.hide_full_form') || "පෝරමය සඟවන්න"}
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown size={16} /> {t('review.view_full_form') || "සම්පූර්ණ පෝරමය බලන්න"} ({parsedFields.length} Fields)
+                        </>
+                      )}
+                    </button>
+
+                    {/* Expanded Digital Form View */}
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          style={{
+                            marginTop: '0.65rem',
+                            padding: '0.75rem',
+                            borderRadius: '0.75rem',
+                            background: 'rgba(0,0,0,0.15)',
+                            border: '1px solid rgba(255,255,255,0.06)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.5rem'
+                          }}
+                        >
+                          {parsedFields.map((pf, pIdx) => {
+                            const pLabel = (pf.field_number ? pf.field_number + " " : "") + (pf.field_label_si || pf.field_label_en || `Field ${pIdx + 1}`);
+                            return (
+                              <div key={pIdx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid rgba(255,255,255,0.04)', paddingBottom: '4px' }}>
+                                <span style={{ fontSize: '0.775rem', color: 'var(--text-muted)', flex: 1 }}>
+                                  {pLabel}:
+                                </span>
+                                <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--on-surface)', flex: 1, textAlign: 'right' }}>
+                                  {pf.field_value || '—'}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
     </motion.div>
   );
 };

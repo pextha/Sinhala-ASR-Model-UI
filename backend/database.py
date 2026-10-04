@@ -34,9 +34,16 @@ def init_db():
             occupation        TEXT,
             status      TEXT NOT NULL DEFAULT 'pending',
             source      TEXT NOT NULL DEFAULT 'voice',
+            form_data_json    TEXT,
             created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # Column migration for existing databases
+    try:
+        cursor.execute("ALTER TABLE records ADD COLUMN form_data_json TEXT")
+    except Exception:
+        pass
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS scan_results (
