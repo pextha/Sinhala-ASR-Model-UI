@@ -1,42 +1,126 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Mic, CheckCircle, ChevronRight, Loader2, WifiOff, Wifi } from 'lucide-react';
+import { FileText, Mic, CheckCircle, ChevronRight, Loader2, WifiOff, Wifi, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { statsApi, recordsApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useNetwork } from '../contexts/NetworkContext';
+
+const CACHED_STATS_KEY = 'katahanda_cached_stats';
+const CACHED_RECORDS_KEY = 'katahanda_cached_records';
 
 const Home = () => {
   const { t } = useLanguage();
-  const [stats, setStats] = useState({
-    total_voice_records: 0,
-    total_forms_scanned: 0,
-    pending_count: 0,
-    synced_count: 0,
+  const { isOnline, isSyncing, pendingCount, pendingRecords, syncPendingRecords } = useNetwork();
+  
+  const [stats, setStats] = useState(() => {
+    try {
+      const cached = localStorage.getItem(CACHED_STATS_KEY);
+      return cached ? JSON.parse(cached) : {
+        total_voice_records: 0,
+        total_forms_scanned: 0,
+        pending_count: 0,
+        synced_count: 0,
+      };
+    } catch {
+      return {
+        total_voice_records: 0,
+        total_forms_scanned: 0,
+        pending_count: 0,
+        synced_count: 0,
+      };
+    }
   });
-  const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  const [records, setRecords] = useState(() => {
+    try {
+      const cached = localStorage.getItem(CACHED_RECORDS_KEY);
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    if (!isOnline) {
+      // Offline mode: load from cache + local pending records
       try {
-        setLoading(true);
-        setError(null);
-        const [statsData, recordsData] = await Promise.all([
-          statsApi.get(),
-          recordsApi.getAll(),
-        ]);
-        setStats(statsData);
-        setRecords(recordsData.slice(0, 5)); // Show latest 5
-      } catch (err) {
-        setError(t('home.error_backend'));
-        console.error(err);
-      } finally {
-        setLoading(false);
+        const cachedStats = localStorage.getItem(CACHED_STATS_KEY);
+        const parsedStats = cachedStats ? JSON.parse(cachedStats) : { total_voice_records: 0, total_forms_scanned: 0, synced_count: 0, pending_count: 0 };
+        setStats({
+          ...parsedStats,
+          pending_count: pendingRecords.length,
+          total_voice_records: (parsedStats.total_voice_records || 0) + pendingRecords.length,
+        });
+
+        const cachedRecs = localStorage.getItem(CACHED_RECORDS_KEY);
+        const parsedRecs = cachedRecs ? JSON.parse(cachedRecs) : [];
+        // Combine pending records at top with cached records
+        const combined = [...pendingRecords, ...parsedRecs.filter(r => !pendingRecords.some(p => p.id === r.id))];
+        setRecords(combined.slice(0, 5));
+      } catch (e) {
+        console.error('Error reading offline cache:', e);
       }
-    };
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      const [statsData, recordsData] = await Promise.all([
+        statsApi.get(),
+        recordsApi.getAll(),
+      ]);
+
+      const mergedStats = {
+        ...statsData,
+        pending_count: (statsData.pending_count || 0) + pendingRecords.length,
+        total_voice_records: (statsData.total_voice_records || 0) + pendingRecords.length,
+      };
+      setStats(mergedStats);
+
+      // Cache stats & records locally for offline access
+      try {
+        localStorage.setItem(CACHED_STATS_KEY, JSON.stringify(statsData));
+        localStorage.setItem(CACHED_RECORDS_KEY, JSON.stringify(recordsData));
+      } catch (e) {
+        console.warn('Failed to cache stats/records in localStorage:', e);
+      }
+
+      // Prepend any local pending records
+      const combined = [...pendingRecords, ...recordsData.filter(r => !pendingRecords.some(p => p.id === r.id))];
+      setRecords(combined.slice(0, 5));
+    } catch (err) {
+      console.warn('Failed to fetch from backend, checking offline cache:', err);
+      // Fallback to offline cache
+      try {
+        const cachedStats = localStorage.getItem(CACHED_STATS_KEY);
+        if (cachedStats) setStats(JSON.parse(cachedStats));
+        const cachedRecs = localStorage.getItem(CACHED_RECORDS_KEY);
+        if (cachedRecs) setRecords(JSON.parse(cachedRecs).slice(0, 5));
+      } catch {
+        setError(t('home.error_backend'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [isOnline, pendingRecords, t]);
+
+  useEffect(() => {
     fetchData();
-  }, [t]);
+
+    const handleSynced = () => {
+      fetchData();
+    };
+
+    window.addEventListener('katahanda:records-synced', handleSynced);
+    return () => window.removeEventListener('katahanda:records-synced', handleSynced);
+  }, [fetchData]);
 
   const formatTime = (isoString) => {
     if (!isoString) return '';
@@ -48,9 +132,6 @@ const Home = () => {
     return date.toLocaleDateString();
   };
 
-  // Real online status from browser
-  const isOnline = navigator.onLine;
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -59,8 +140,23 @@ const Home = () => {
       transition={{ duration: 0.3 }}
       style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', width: '100%' }}
     >
+      {/* Offline info banner */}
+      {!isOnline && (
+        <div className="glass-panel" style={{
+          padding: '0.65rem 1rem',
+          border: '1px solid rgba(245, 158, 11, 0.4)',
+          background: 'rgba(245, 158, 11, 0.08)',
+          display: 'flex', alignItems: 'center', gap: '0.6rem',
+          color: 'var(--warning)', fontSize: '0.8rem',
+          borderRadius: 'var(--radius-md)'
+        }}>
+          <WifiOff size={16} aria-hidden="true" />
+          <span>{t('status.offline_banner')}</span>
+        </div>
+      )}
+
       {/* Error banner */}
-      {error && (
+      {error && isOnline && (
         <div className="glass-panel" style={{
           padding: '0.75rem 1rem',
           border: '1px solid var(--danger)',
@@ -111,20 +207,71 @@ const Home = () => {
           {t('home.welcome')}
         </p>
 
-        {/* Online Status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {isOnline ? (
-            <Wifi size={14} color="var(--success)" />
-          ) : (
-            <WifiOff size={14} color="var(--warning)" />
-          )}
-          <span style={{ 
-            fontSize: '0.75rem', 
-            color: isOnline ? 'var(--success)' : 'var(--warning)',
-            fontWeight: 600
+        {/* Online / Offline Status */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '3px 10px',
+            borderRadius: '999px',
+            background: isOnline ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+            border: `1px solid ${isOnline ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
           }}>
-            {isOnline ? t('status.online') : t('status.offline')}
-          </span>
+            {isOnline ? (
+              <>
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
+                <Wifi size={13} color="var(--success)" strokeWidth={2.5} />
+              </>
+            ) : (
+              <>
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#F59E0B' }} />
+                <WifiOff size={13} color="var(--warning)" strokeWidth={2.5} />
+              </>
+            )}
+            <span style={{ 
+              fontSize: '0.75rem', 
+              color: isOnline ? 'var(--success)' : 'var(--warning)',
+              fontWeight: 700,
+              letterSpacing: '0.2px'
+            }}>
+              {isOnline ? t('status.online') : t('status.offline')}
+            </span>
+          </div>
+
+          {isSyncing && (
+            <span style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '4px', 
+              fontSize: '0.72rem', 
+              color: 'var(--info)',
+              fontWeight: 600
+            }}>
+              <Loader2 size={12} className="animate-spin" /> {t('status.syncing')}
+            </span>
+          )}
+
+          {isOnline && pendingCount > 0 && !isSyncing && (
+            <button
+              onClick={() => syncPendingRecords()}
+              style={{
+                background: 'rgba(56, 189, 248, 0.15)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                color: 'var(--primary)',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                padding: '2px 8px',
+                borderRadius: '999px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <RefreshCw size={10} /> Sync {pendingCount} Pending
+            </button>
+          )}
         </div>
       </div>
 

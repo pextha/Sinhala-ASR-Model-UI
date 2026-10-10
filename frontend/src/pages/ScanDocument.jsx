@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { scanApi, templateApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useNetwork } from '../contexts/NetworkContext';
 import Cropper from 'react-cropper';
 import 'cropperjs/dist/cropper.css';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -14,6 +15,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.j
 
 const ScanDocument = () => {
   const { t } = useLanguage();
+  const { isOnline } = useNetwork();
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
   const [capturedImage, setCapturedImage] = useState(null);
@@ -213,7 +215,7 @@ const ScanDocument = () => {
       const res = await fetch(croppedDataUrl);
       const blob = await res.blob();
 
-      const engine = navigator.onLine ? 'gemini' : 'surya';
+      const engine = isOnline ? 'gemini' : 'surya';
       let result;
       
       try {
@@ -262,19 +264,19 @@ const ScanDocument = () => {
           {t('nav.scan')}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {navigator.onLine ? (
+          {isOnline ? (
             <Wifi size={14} color="var(--success)" strokeWidth={2.5} />
           ) : (
             <WifiOff size={14} color="var(--warning)" strokeWidth={2.5} />
           )}
-          <span style={{ fontSize: '0.75rem', color: navigator.onLine ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
-            {navigator.onLine ? 'Online - Cloud Sync Active' : 'Offline - Local Mode'}
+          <span style={{ fontSize: '0.75rem', color: isOnline ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
+            {isOnline ? t('status.online') : t('status.offline')}
           </span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', paddingLeft: '20px' }}>
           <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: 'var(--primary)' }}></span>
           <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 500 }}>
-            {navigator.onLine ? 'Cloud OCR' : 'Local OCR'}
+            {isOnline ? 'Cloud OCR (Gemini)' : 'Local OCR (Offline Mode)'}
           </span>
         </div>
       </div>

@@ -3,14 +3,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Database, Save, AlertCircle, Loader2, Trash2, FileText, 
   Mic, AudioLines, CheckCircle2, ChevronDown, ChevronUp, 
-  ArrowLeft, ArrowRight, PlusCircle, Check, X, Edit3, CloudCheck, RotateCcw
+  ArrowLeft, ArrowRight, PlusCircle, Check, X, Edit3, CloudCheck, RotateCcw,
+  RefreshCw, Wifi, WifiOff
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { recordsApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useNetwork } from '../contexts/NetworkContext';
 
 const DataReview = () => {
   const { t } = useLanguage();
+  const { isOnline, pendingRecords, saveOfflineRecord, syncPendingRecords, isSyncing } = useNetwork();
   const navigate = useNavigate();
 
   const [saving, setSaving] = useState(false);
@@ -28,14 +31,42 @@ const DataReview = () => {
   const loadRecords = async () => {
     setLoadingRecords(true);
     try {
+      if (!isOnline) {
+        const cached = localStorage.getItem('katahanda_cached_records');
+        const parsed = cached ? JSON.parse(cached) : [];
+        const combined = [...pendingRecords, ...parsed.filter(r => !pendingRecords.some(p => p.id === r.id))];
+        setRecords(combined);
+        setLoadingRecords(false);
+        return;
+      }
+
       const data = await recordsApi.getAll();
-      setRecords(data || []);
+      try {
+        localStorage.setItem('katahanda_cached_records', JSON.stringify(data || []));
+      } catch (e) {
+        console.warn('Failed to cache records:', e);
+      }
+      const combined = [...pendingRecords, ...(data || []).filter(r => !pendingRecords.some(p => p.id === r.id))];
+      setRecords(combined);
     } catch (err) {
-      console.error("Failed to load records from backend:", err);
+      console.warn("Failed to load records from backend, using cache:", err);
+      try {
+        const cached = localStorage.getItem('katahanda_cached_records');
+        const parsed = cached ? JSON.parse(cached) : [];
+        setRecords([...pendingRecords, ...parsed.filter(r => !pendingRecords.some(p => p.id === r.id))]);
+      } catch {}
     } finally {
       setLoadingRecords(false);
     }
   };
+
+  useEffect(() => {
+    const handleSynced = () => {
+      loadRecords();
+    };
+    window.addEventListener('katahanda:records-synced', handleSynced);
+    return () => window.removeEventListener('katahanda:records-synced', handleSynced);
+  }, []);
 
   useEffect(() => {
     // Check if there is an active form being filled
@@ -54,7 +85,7 @@ const DataReview = () => {
 
     // Otherwise load saved records
     loadRecords();
-  }, []);
+  }, [isOnline, pendingRecords.length]);
 
   // Update a field value during review
   const handleFieldChange = (index, value) => {
@@ -133,12 +164,28 @@ const DataReview = () => {
         region: extractedRegion,
         occupation: extractedOccupation,
         raw_transcript: rawTranscript || null,
-        status: "synced",
+        status: isOnline ? "synced" : "pending",
         source: "voice_form",
         form_data_json: JSON.stringify(activeFormFields)
       };
 
-      await recordsApi.create(payload);
+      if (!isOnline) {
+        saveOfflineRecord(payload);
+        setSuccess(true);
+        sessionStorage.removeItem('scanResult');
+        sessionStorage.removeItem('targetVoiceFieldIndex');
+        sessionStorage.setItem('formResetNeeded', 'true');
+        setActiveFormFields([]);
+        await loadRecords();
+        return;
+      }
+
+      try {
+        await recordsApi.create(payload);
+      } catch (cloudErr) {
+        console.warn("Cloud upload failed, saving record locally:", cloudErr);
+        saveOfflineRecord(payload);
+      }
 
       setSuccess(true);
       sessionStorage.removeItem('scanResult');
@@ -450,6 +497,51 @@ const DataReview = () => {
           <PlusCircle size={15} /> නව පෝරමයක්
         </button>
       </div>
+
+      {/* Offline Pending Sync Banner */}
+      {pendingRecords.length > 0 && (
+        <div className="glass-panel" style={{
+          padding: '0.85rem 1rem',
+          border: '1px solid rgba(245, 158, 11, 0.4)',
+          background: 'rgba(245, 158, 11, 0.08)',
+          borderRadius: '1rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.75rem'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--warning)', fontSize: '0.85rem', fontWeight: 600 }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#F59E0B' }} />
+            <span>නොබැඳිව සුරකින ලද වාර්තා {pendingRecords.length}ක් ඇත ({pendingRecords.length} offline records)</span>
+          </div>
+          {isOnline ? (
+            <button
+              onClick={() => syncPendingRecords()}
+              disabled={isSyncing}
+              style={{
+                background: 'var(--primary)',
+                color: '#fff',
+                border: 'none',
+                padding: '0.4rem 0.8rem',
+                borderRadius: '999px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: 'pointer'
+              }}
+            >
+              {isSyncing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
+              {isSyncing ? 'Syncing...' : 'Sync Cloud'}
+            </button>
+          ) : (
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+              සම්බන්ධ වූ පසු ස්වයංක්‍රීයව Sync වේ
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Success alert if just saved */}
       {success && (

@@ -1,11 +1,10 @@
 import React from 'react';
-import { Bell, Wifi, WifiOff, Sun, Moon, ChevronLeft } from 'lucide-react';
+import { Bell, Sun, Moon, ChevronLeft } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const Header = () => {
-  const [isOnline, setIsOnline] = React.useState(true);
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
@@ -67,7 +66,7 @@ const Header = () => {
           </div>
       </div>
       
-      <div style={{ display: 'flex', gap: '10px' }}>
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <button 
           className="btn-icon-only glass-panel" 
           onClick={toggleLanguage}

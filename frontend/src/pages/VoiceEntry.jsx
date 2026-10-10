@@ -8,6 +8,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { voiceApi } from '../api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useNetwork } from '../contexts/NetworkContext';
 
 const getFreshDefaultFields = () => [
   { field_number: "1.", field_label_si: "සම්පූර්ණ නම", field_label_en: "Full Name", field_value: "", confidence: 1.0 },
@@ -20,6 +21,7 @@ const getFreshDefaultFields = () => [
 
 const VoiceEntry = () => {
   const { t } = useLanguage();
+  const { isOnline } = useNetwork();
   const navigate = useNavigate();
 
   const [isRecording, setIsRecording] = useState(false);
@@ -294,13 +296,13 @@ const VoiceEntry = () => {
           {t('nav.voice')}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {navigator.onLine ? (
+          {isOnline ? (
             <Wifi size={16} color="var(--success)" strokeWidth={2.5} />
           ) : (
             <WifiOff size={16} color="var(--warning)" strokeWidth={2.5} />
           )}
-          <span style={{ fontSize: '0.8rem', color: navigator.onLine ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
-            {navigator.onLine ? t('status.online') : t('status.offline')}
+          <span style={{ fontSize: '0.8rem', color: isOnline ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
+            {isOnline ? t('status.online') : t('status.offline')}
           </span>
           <span style={{ 
             marginLeft: 'auto', fontSize: '0.75rem', padding: '0.2rem 0.65rem', 

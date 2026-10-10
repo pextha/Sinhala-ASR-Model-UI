@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">SINHALA_ASR_MODEL_UI</string>
-    <string name="title_activity_main">SINHALA_ASR_MODEL_UI</string>
+    <string name="app_name">Katahanda</string>
+    <string name="title_activity_main">Katahanda</string>
     <string name="package_name">com.sinhalaasr.app</string>
     <string name="custom_url_scheme">com.sinhalaasr.app</string>
 </resources>

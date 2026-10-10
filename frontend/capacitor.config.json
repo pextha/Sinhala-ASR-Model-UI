@@ -1,5 +1,12 @@
 {
   "appId": "com.sinhalaasr.app",
-  "appName": "SINHALA_ASR_MODEL_UI",
-  "webDir": "dist"
+  "appName": "Katahanda",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#0B1329"
+    }
+  }
 }

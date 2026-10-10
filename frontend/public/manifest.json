@@ -1,7 +1,7 @@
 {
-  "name": "Sinhala ASR & Form Assistant",
-  "short_name": "Sinhala Assistant",
-  "description": "Offline-capable Sinhala Speech Data Collection & Form Processing Assistant",
+  "name": "Katahanda - GovTech Sinhala ASR & Form Assistant",
+  "short_name": "Katahanda",
+  "description": "GovTech Sinhala Voice-to-Text & Intelligent Form Digitization Assistant",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

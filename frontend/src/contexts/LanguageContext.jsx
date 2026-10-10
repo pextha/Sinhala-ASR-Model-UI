@@ -8,7 +8,9 @@ const translations = {
     'nav.review': 'Records',
     'nav.settings': 'Settings',
     'status.online': 'Online - Cloud Sync Active',
-    'status.offline': 'Offline Mode',
+    'status.offline': 'Offline - Local Mode',
+    'status.syncing': 'Syncing with Cloud...',
+    'status.offline_banner': 'Offline Mode: Data saved locally, will sync automatically when online',
     'header.default': 'GovTech Data',
     
     'home.voice_records': 'Voice Records',
@@ -99,7 +101,9 @@ const translations = {
     'nav.review': 'වාර්තා',
     'nav.settings': 'සැකසුම්',
     'status.online': 'මාර්ගගතයි - ක්ලවුඩ් සක්‍රියයි',
-    'status.offline': 'නොබැඳි මාදිලිය',
+    'status.offline': 'නොබැඳි - දේශීය මාදිලිය',
+    'status.syncing': 'ක්ලවුඩ් සමඟ සමමුහුර්ත වෙමින් පවතී...',
+    'status.offline_banner': 'නොබැඳි මාදිලිය: දත්ත දේශීයව සුරකින අතර සම්බන්ධ වූ පසු සමමුහුර්ත වේ',
     'header.default': 'GovTech දත්ත',
     
     'home.voice_records': 'කටහඬ වාර්තා',
